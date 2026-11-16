@@ -12,6 +12,8 @@
 -- 4. Account delete, PIN reset and name change approval move into server
 --    functions that check the permission and do every table in one go.
 -- Checked against the live policies from rls-step39-precheck.sql on 2026-11-16.
+-- The account functions leave out War Teams and Crazy Joe tables on purpose:
+-- those modules are removed in rls-step40.
 --
 -- Run once in the Supabase SQL editor after rls-step38, then run the VERIFY query at the bottom and paste the ROWS back.
 
@@ -275,8 +277,6 @@ begin
   delete from alliance_reps where player_name = target;
   delete from id_change_requests where player_name = target;
   delete from push_subscriptions where player_name = target;
-  delete from war_team_members where player_name = target;
-  delete from cj_team_members where player_name = target;
   delete from rally_timer_state where player_name = target;
   delete from sessions where player_name = target;
   delete from players where name = target;
@@ -331,8 +331,6 @@ begin
   update alliance_reps set player_name = req.new_id where player_name = req.player_name;
   update admin_roles set player_name = req.new_id where player_name = req.player_name;
   update push_subscriptions set player_name = req.new_id where player_name = req.player_name;
-  update war_team_members set player_name = req.new_id where player_name = req.player_name;
-  update cj_team_members set player_name = req.new_id where player_name = req.player_name;
   update rally_timer_state set player_name = req.new_id where player_name = req.player_name;
   update sessions set player_name = req.new_id where player_name = req.player_name;
   update id_change_requests set status = 'approved', reviewed_by = me, reviewed_at = now() where id::text = request_id;

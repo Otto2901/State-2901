@@ -114,7 +114,6 @@ body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradi
 .sel{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(230,213,180,0.4)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;}
 .sel option{background:#1a140d;color:var(--t);}
 .sel:disabled{opacity:.4;}
-.sel-locked{flex:0 0 34px;text-align:center;background:var(--input);border:1px solid var(--b);border-radius:11px;color:var(--t3);font-size:12px;padding:12px 0;}
 
 /* BUTTONS */
 .btn{display:block;width:100%;padding:13px;border-radius:var(--r);border:none;font-family:'Manrope',sans-serif;font-weight:800;font-size:14px;letter-spacing:.3px;cursor:pointer;transition:all .18s var(--ease);text-align:center;}
@@ -421,9 +420,6 @@ body.auth-intro #authFx{opacity:.9;}
   body.has-rail .top-split > .home-tiles{grid-template-columns:1fr;margin-top:0;}
   body.has-rail .top-split .home-tile{justify-content:center;}
   body.has-rail #trOpenAdd{width:auto;min-width:220px;margin-top:16px;padding-left:28px;padding-right:28px;}
-  /* War Team / Crazy Joe: every team is a card in a grid */
-  body.has-rail .team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:6px 20px;align-items:start;}
-  body.has-rail .team-card .team-hdr{margin-top:8px;}
   /* Rotation board: order + reps | strongholds + forts */
   body.has-rail .rot-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 28px;align-items:start;}
   /* Presidency: tally gets room, history reads as one ledger column */
@@ -435,11 +431,10 @@ body.auth-intro #authFx{opacity:.9;}
   body.has-rail #playerGroupsWrap{columns:2 340px;column-gap:16px;}
   body.has-rail #playerGroupsWrap .card{break-inside:avoid;}
   /* Rally Timer: leaders on the left, opening order + presets on the right */
-  body.has-rail .rt-cols,body.has-rail .bt-cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 28px;align-items:start;}
+  body.has-rail .rt-cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 28px;align-items:start;}
   /* Admin > Ministers applications and Admin > Troops reports as card grids */
   body.has-rail #minAppList,body.has-rail #minTrList{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:0 14px;align-items:start;}
   body.has-rail #minAppList > .empty,body.has-rail #minTrList > .empty{grid-column:1 / -1;}
-  body.has-rail #cjAllianceSel{max-width:360px;}
 }
 @keyframes deskIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
 /* Pointer devices get hover feedback the touch layout never needed */
@@ -515,66 +510,6 @@ body.auth-intro #authFx{opacity:.9;}
 .rep-chip{display:inline-flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--b);border-radius:20px;padding:3px 4px 3px 10px;font-size:12px;font-weight:700;color:var(--t);}
 .rep-chip button{background:none;border:none;color:var(--t3);font-size:11px;cursor:pointer;width:20px;height:20px;border-radius:50%;}
 .rep-chip button:hover{color:var(--red);background:rgba(181,85,74,.12);}
-/* BEAR TRAP */
-.bt-wave{margin-bottom:10px;}
-.bt-wave-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;}
-.bt-wave-t{font-size:14px;font-weight:800;color:var(--t);}
-.bt-wave-n{font-size:12px;color:var(--t3);font-variant-numeric:tabular-nums;}
-.bt-chips{display:flex;flex-wrap:wrap;gap:6px;}
-.bt-chip{display:inline-flex;align-items:center;min-height:34px;max-width:100%;padding:6px 12px;border-radius:17px;background:var(--surface2);border:1px solid var(--b);color:var(--t);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left;overflow-wrap:anywhere;}
-.bt-chip:active{border-color:var(--b-act);}
-/* SvS Prep Records */
-.spr-res{display:inline-block;flex-shrink:0;font-size:10px;font-weight:800;letter-spacing:.6px;padding:3px 8px;border-radius:7px;line-height:1.3;}
-.spr-res.won{color:#a6cf9c;background:rgba(122,156,114,.14);border:1px solid rgba(122,156,114,.38);}
-.spr-res.lost{color:#dd948a;background:rgba(181,85,74,.12);border:1px solid rgba(181,85,74,.34);}
-.spr-row-hd{display:flex;align-items:center;gap:8px;}
-.spr-prev{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:7px;font-size:12px;}
-.spr-prev-name{font-weight:700;color:var(--t);overflow-wrap:anywhere;}
-.spr-prev-score{color:var(--t2);font-variant-numeric:tabular-nums;}
-.spr-dot{color:var(--t3);margin:0 2px;}
-.spr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;}
-.spr-head-t{font-size:14px;font-weight:800;color:var(--t);}
-.spr-head-s{font-size:12px;color:var(--t3);margin-top:3px;}
-.spr-rank{display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:46px;position:relative;}
-.spr-rank+.spr-rank::before{content:'';position:absolute;top:0;right:0;left:44px;height:1px;background:var(--b);}
-.spr-rank.hit{background:rgba(169,184,119,.09);}
-.spr-pos{width:22px;flex-shrink:0;text-align:center;font-size:13px;font-weight:800;color:var(--t3);font-variant-numeric:tabular-nums;}
-.spr-rank.top .spr-pos{color:#a9b877;}
-.spr-name{flex:1;min-width:0;font-size:14px;font-weight:700;color:var(--t);overflow-wrap:anywhere;}
-.spr-score{flex-shrink:0;font-size:14px;font-weight:700;color:var(--t);font-variant-numeric:tabular-nums;}
-@media(min-width:760px){ .spr-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:0 20px;align-items:start;} }
-.spr-form-top{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;}
-.spr-frow{display:grid;gap:6px;align-items:center;margin-bottom:6px;}
-.spr-frow.al{grid-template-columns:18px minmax(0,1fr) minmax(0,1fr) 34px;}
-.spr-frow.pl{grid-template-columns:18px minmax(0,1.4fr) minmax(0,.8fr) minmax(0,1fr) 34px;}
-.spr-frow .inp{padding:10px 10px;font-size:14px;}
-.spr-fpos{font-size:12px;font-weight:800;color:var(--t3);text-align:center;font-variant-numeric:tabular-nums;}
-@media(max-width:420px){
-  .spr-frow.pl{grid-template-columns:18px minmax(0,1fr) minmax(0,1fr) 34px;}
-  .spr-frow.pl .spr-pl-name{grid-column:2 / 5;}
-  .spr-frow.pl .spr-fpos{grid-row:1 / 3;}
-  .spr-frow.pl{padding-bottom:6px;border-bottom:1px solid var(--b);margin-bottom:8px;}
-}
-/* Screenshots: even tiles, picture fitted whole, never cropped */
-.spr-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-rows:120px;gap:8px;}
-.spr-shot{position:relative;display:block;width:100%;height:100%;padding:0;border:1px solid var(--b);border-radius:10px;background:var(--bg2);overflow:hidden;cursor:pointer;}
-.spr-shot img{display:block;width:100%;height:100%;object-fit:contain;}
-.spr-shot .spr-shot-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--t3);}
-.spr-shot-rm{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(181,85,74,.5);background:rgba(11,9,6,.82);color:#dd948a;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
-.spr-shot-new{position:absolute;left:4px;bottom:4px;font-size:9px;font-weight:800;letter-spacing:.5px;padding:2px 6px;border-radius:6px;background:rgba(169,184,119,.22);color:#a9b877;}
-.spr-shots-cnt{font-size:12px;color:var(--t2);font-variant-numeric:tabular-nums;}
-.spr-viewer{position:fixed;inset:0;z-index:10000;background:rgba(5,4,3,.985);display:flex;flex-direction:column;touch-action:pan-y pinch-zoom;}
-.spr-viewer-bar{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;color:var(--t2);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;}
-.spr-viewer-x{width:44px;height:44px;border-radius:50%;border:1px solid var(--b);background:rgba(232,210,168,.06);color:var(--t);font-size:18px;cursor:pointer;}
-.spr-viewer-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 8px calc(12px + env(safe-area-inset-bottom));position:relative;}
-.spr-viewer-stage img{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;}
-.spr-viewer-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid var(--b);background:rgba(11,9,6,.7);color:var(--t);font-size:20px;cursor:pointer;}
-.spr-viewer-nav.prev{left:10px;} .spr-viewer-nav.next{right:10px;}
-.bt-empty{font-size:12px;color:var(--t3);}
-.bt-add{display:flex;gap:8px;margin-top:10px;}
-.bt-add .inp{padding:9px 12px;font-size:13px;}
-.bt-move-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
-.bt-move-grid .tog{padding:10px 0;}
 .rw-row{display:flex;align-items:center;gap:12px;padding:7px 12px;position:relative;}
 .rw-row+.rw-row::before{content:'';position:absolute;top:0;right:0;left:12px;height:1px;background:var(--b);}
 .rw-lbl{width:40px;font-size:13px;font-weight:800;flex-shrink:0;font-variant-numeric:tabular-nums;}
@@ -585,16 +520,6 @@ body.auth-intro #authFx{opacity:.9;}
 .rot-act-btn:disabled{opacity:.3;cursor:not-allowed;}
 
 /* TRANSFER */
-.team-hdr{display:flex;align-items:baseline;gap:10px;margin:16px 4px 8px;}
-.team-name{flex:1;min-width:0;font-size:15px;font-weight:800;color:var(--t);}
-.team-count{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;}
-.war-lead{padding:12px 14px;background:rgba(232,210,168,.03);border-bottom:1px solid var(--b);}
-.war-lead-top{display:flex;align-items:baseline;gap:8px;}
-.war-lead-lbl{font-size:11px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;}
-.war-lead-name{font-size:16px;font-weight:800;color:var(--t);}
-.war-lead-heroes{font-size:13px;color:var(--t2);margin-top:4px;}
-.war-pcts{display:flex;gap:12px;margin-top:6px;font-size:12px;color:var(--t3);font-variant-numeric:tabular-nums;}
-.war-pcts b{color:var(--t);font-weight:800;}
 .inv-row{display:flex;align-items:flex-start;gap:10px;padding:12px 12px 12px 14px;position:relative;}
 .inv-row+.inv-row::before{content:'';position:absolute;top:0;right:0;left:14px;height:1px;background:var(--b);}
 .inv-rank{width:18px;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;padding-top:2px;}
@@ -673,7 +598,7 @@ body.auth-intro #authFx{opacity:.9;}
 ::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px;}
 
 /* RULES MODULE */
-/* Topic list: grouped list rows (Rules, Library, and the pre-login rules sheet) */
+/* Topic list: grouped list rows (Rules and the pre-login rules sheet) */
 .rules-grid{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--b);border-radius:14px;overflow:hidden;}
 .rules-topic-card{display:grid;grid-template-columns:40px 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:12px 14px;cursor:pointer;position:relative;transition:background .15s;}
 .rules-topic-card+.rules-topic-card::before{content:'';position:absolute;top:0;right:0;left:66px;height:1px;background:var(--b);}
@@ -747,15 +672,10 @@ var ROLE_INFO = {
   super_admin:      { label:'Super Admin',     guideKey:null,       desc:'You have full administrative access to every module.' },
   deputy_admin:     { label:'Deputy Admin',    guideKey:null,       desc:'You run Stronghold Rotation, Transfer, Ministers and Troops, the Presidency Ledger and State Rules. In the Admin Panel you can approve and manage member accounts and give or remove the Stronghold, Ministers, Troops and Presidency admin roles.' },
   stronghold_admin: { label:'Stronghold Admin',guideKey:'rotation', desc:'You can manage Alliance Representatives and edit the weekly Stronghold/Fort rewards in the Rotation module\'s Admin tab.' },
-  library_admin:    { label:'Library Admin',   guideKey:'library',  desc:'You can view the Library and add, edit, reorder, or delete entries.' },
-  cj_admin:         { label:'Crazy Joe Admin', guideKey:null,       desc:'You can manage Crazy Joe team assignments.' },
-  war_admin:        { label:'War Team Admin',  guideKey:null,       desc:'You can manage War Team Builder rally teams, formations, and the hero list.' },
   rally_admin:      { label:'Rally Timer Admin',guideKey:'rallytimer', desc:'You can open the Rally Timer march-sync calculator.' },
-  bear_admin:       { label:'Bear Trap Admin', guideKey:'beartrap', desc:'You can open Bear Trap, edit the BT1 and BT2 wave lists and copy the announcement.' },
   presidency_admin: { label:'Presidency Admin', guideKey:'presidency', desc:'You can record SFC and SvS Supreme results, add past records, edit records, and reorder the presidency queues in the Presidency Ledger.' },
   minister_admin:   { label:'Minister Apps Admin', guideKey:'ministers', desc:'You can view SvS minister applications, add and edit entries, and assign or free time slots in Admin Panel › Ministers.' },
   troops_admin:     { label:'Troops Viewer',   guideKey:'troops',   desc:'You can view the troop level reports of players and export them as CSV in Admin Panel › Troops. View only.' },
-  svslog_viewer:    { label:'SvS Prep Records Viewer', guideKey:'svslog', desc:'You can open SvS Prep Records and see the top alliances and players of past SvS preparations. View only.' },
   moderator:       { label:'Moderator',       guideKey:null,       desc:'You have moderator status.' }
 };
 // One badge per role, coloured by kind: super admin gold, module admins
@@ -807,16 +727,11 @@ function canWriteRole(actor,r,target){
   return false;
 }
 function isModerator(name){ return isSuperAdmin(name)||hasRole(name,'moderator'); }
-function isCjAdmin(name){ return isSuperAdmin(name)||hasRole(name,'cj_admin'); }
-function isLibraryAdmin(name){ return isSuperAdmin(name)||hasRole(name,'library_admin'); }
 function isStrongholdAdmin(name){ return isChief(name)||hasRole(name,'stronghold_admin'); }
-function isWarAdmin(name){ return isSuperAdmin(name)||hasRole(name,'war_admin'); }
 function isRallyAdmin(name){ return isSuperAdmin(name)||hasRole(name,'rally_admin'); }
-function isBearAdmin(name){ return isSuperAdmin(name)||hasRole(name,'bear_admin'); }
 function isPresidencyAdmin(name){ return isChief(name)||hasRole(name,'presidency_admin'); }
 function isMinisterAdmin(name){ return isChief(name)||hasRole(name,'minister_admin'); }
 function isTroopsAdmin(name){ return isChief(name)||hasRole(name,'troops_admin'); }
-function isSvsLogViewer(name){ return isSuperAdmin(name)||hasRole(name,'svslog_viewer'); }
 
 // STATE
 var SESSION   = JSON.parse(localStorage.getItem('wos-session')||'null');
@@ -861,22 +776,6 @@ var MODULE     = null; // null=home | 'rotation' | 'transfer' | etc.
 var ADMIN_ROLES = []; // admin_roles
 var PENDING_NOTIFS = []; // unread rows from notifications table (e.g. "you were granted a role")
 
-// CRAZY JOE STATE
-var CJ_TEAMS   = []; // cj_teams
-var CJ_MEMBERS = []; // cj_team_members
-var CJ_TAB     = 'board'; // board | admin
-var CJ_EDIT_TEAM = null; // null=new, obj=editing
-var CJ_VIEW_ALLIANCE = null; // super admin selected alliance filter
-
-// WAR TEAM BUILDER STATE
-var WAR_HEROES  = []; // war_heroes
-var WAR_TEAMS   = []; // war_teams
-var WAR_MEMBERS = []; // war_team_members
-var WAR_TAB     = 'board'; // board | admin | heroes
-var WAR_EDIT_TEAM    = null; // null=new, obj=editing (war_teams row)
-var WAR_EDIT_MEMBERS = []; // in-memory squad rows while editing/creating a team
-var WAR_EDIT_HERO    = undefined; // undefined=hidden, {}=new, obj=editing
-
 // RALLY TIMER STATE — working roster is saved per admin in rally_timer_state
 // (one row each, same on every device; localStorage is only a fast cache), presets
 // are shared across all rally admins via the rally_timer_presets Supabase table.
@@ -892,24 +791,6 @@ var RT_SYNC_ERR = false; // one error toast per failure streak
 var RT_FETCH_AT = 0;    // last server fetch, throttles re-fetch on re-renders
 var RT_PRESETS_LOADED = false; // guard: presets fetched once per session
 var RT_PRESET_SEL = ''; // id of the preset picked in the dropdown, kept across re-renders
-
-// BEAR TRAP STATE — shared by all bear admins (bear_trap_config + bear_trap_players)
-var BT_CONFIG  = {1:null, 2:null}; // per-trap settings row, keyed by bt
-var BT_PLAYERS = []; // [{id, name, bt, wave, pos}] — bt/wave null = Bench
-var BT_TAB     = 1;  // trap on screen: 1 | 2
-var BT_LOADED  = false; // reset each time the module is opened from Home
-var BT_ERR     = null;
-
-// SVS PREP RECORDS STATE — read by super admin + svslog_viewer, written by super admin only
-var SPR_RECORDS = []; // svs_prep_records rows, newest first
-var SPR_LOADED  = false; // reset each time the module is opened from Home
-var SPR_ERR     = null;
-var SPR_SEL     = null; // id of the record on screen, null = list
-var SPR_YEAR    = 'all';
-var SPR_Q       = '';
-var SPR_BUCKET  = 'svs-prep-shots'; // private Storage bucket, rls-step36
-var SPR_SHOT_MAX = 5;
-var SPR_URLS    = {}; // path -> {url, exp} signed links, reused until near expiry
 
 // PRESIDENCY LEDGER STATE
 var PRES_QUEUES = {sfc:[], supreme:[]}; // presidency_queues: alliances in order, [0] = next up
@@ -930,9 +811,6 @@ var RULES_TOPICS   = []; // rules_topics
 var RULES_TAB      = 'board'; // board | admin
 var RULES_SELECTED = null; // selected topic obj
 var RULES_EDIT     = undefined; // undefined=hidden, {}=new, obj=editing
-var LIBRARY_ENTRIES  = []; // library_entries
-var LIBRARY_SELECTED = null; // selected entry obj
-var LIBRARY_EDIT     = undefined; // undefined=hidden, {}=new, obj=editing
 
 // MODULE HEADER CONFIGS
 var MOD_COLORS = {
@@ -940,12 +818,7 @@ var MOD_COLORS = {
   transfer:  {grad:'linear-gradient(90deg,#7d5a8c,#a883b8)', icon:'linear-gradient(135deg,rgba(125,90,140,.3),rgba(168,131,184,.2))', text:'#b494c4'},
   adminpanel:{grad:'linear-gradient(90deg,#c9974b,#e3bc6a)', icon:'linear-gradient(135deg,rgba(201,151,75,.3),rgba(227,188,106,.2))', text:'#e3bc6a'},
   rules:     {grad:'linear-gradient(90deg,#5c8a7a,#8fb8a8)', icon:'linear-gradient(135deg,rgba(92,138,122,.3),rgba(143,184,168,.2))', text:'#8fb8a8'},
-  library:   {grad:'linear-gradient(90deg,#a08556,#c4a876)', icon:'linear-gradient(135deg,rgba(160,133,86,.3),rgba(196,168,118,.2))', text:'#c4a876'},
-  crazyjoe:  {grad:'linear-gradient(90deg,#9c6b4f,#c48f6a)', icon:'linear-gradient(135deg,rgba(156,107,79,.3),rgba(196,143,106,.2))', text:'#c48f6a'},
-  warteam:   {grad:'linear-gradient(90deg,#8c4b4b,#c4756a)', icon:'linear-gradient(135deg,rgba(140,75,75,.3),rgba(196,117,106,.2))', text:'#c4756a'},
   rallytimer:{grad:'linear-gradient(90deg,#6b7a8f,#e3bc6a)', icon:'linear-gradient(135deg,rgba(107,122,143,.3),rgba(227,188,106,.2))', text:'#d8c48a'},
-  beartrap:  {grad:'linear-gradient(90deg,#4f7489,#7fb0c9)', icon:'linear-gradient(135deg,rgba(79,116,137,.3),rgba(127,176,201,.2))', text:'#7fb0c9'},
-  svslog:    {grad:'linear-gradient(90deg,#6f7d48,#a9b877)', icon:'linear-gradient(135deg,rgba(111,125,72,.3),rgba(169,184,119,.2))', text:'#a9b877'},
   presidency:{grad:'linear-gradient(90deg,#8a6d3b,#d9c27a)', icon:'linear-gradient(135deg,rgba(138,109,59,.3),rgba(217,194,122,.2))', text:'#d9c27a'}
 };
 
@@ -953,15 +826,10 @@ var MOD_COLORS = {
 var ICONS = {
   rotation:'<path d="M3 21h18"/><path d="M5 21V8l3 2V6l4-3 4 3v4l3-2v13"/><path d="M10 21v-4a2 2 0 014 0v4"/>',
   transfer:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
-  crazyjoe:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
-  warteam:'<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 17.5L21 6V3h-3L6.5 14.5"/><path d="M11 19l-6-6M8 16l-4 4M5 21l-2-2"/>',
   rallytimer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4M12 2v3"/>',
-  beartrap:'<circle cx="5.5" cy="10" r="2"/><circle cx="9.5" cy="5.5" r="2"/><circle cx="14.5" cy="5.5" r="2"/><circle cx="18.5" cy="10" r="2"/><path d="M12 12c-3 0-6 3.5-6 6.2C6 20 7.4 21 9 21c1.2 0 2-.6 3-.6s1.8.6 3 .6c1.6 0 3-1 3-2.8C18 15.5 15 12 12 12z"/>',
   presidency:'<path d="M3 7l4.5 5L12 5l4.5 7L21 7l-2 11H5z"/><path d="M5 21h14"/>',
-  svslog:'<path d="M2 21h20"/><path d="M9 21v-9h6v9"/><path d="M3 21v-5h6M15 21v-7h6v7"/><path d="M12 3l1.1 2.2 2.4.4-1.7 1.7.4 2.4L12 8.6l-2.2 1.1.4-2.4-1.7-1.7 2.4-.4z"/>',
   ministers:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 17h2"/>',
   rules:'<path d="M8 21h11a2 2 0 002-2v-1H10v1a2 2 0 01-4 0V5a2 2 0 00-2-2h12a2 2 0 012 2v13"/><path d="M10 8h5M10 12h5"/>',
-  library:'<path d="M2 4h6a4 4 0 014 4v13a3 3 0 00-3-3H2z"/><path d="M22 4h-6a4 4 0 00-4 4v13a3 3 0 013-3h7z"/>',
   adminpanel:'<path d="M2 10l10-7 10 7z"/><path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10"/>',
   troops:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
   logs:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
@@ -1187,14 +1055,8 @@ async function loadAll(){
     sb.from('transfer_periods').select('*').eq('is_active',true).maybeSingle(),
     sb.from('transfer_invites').select('*').order('power',{ascending:false}),
     sb.from('id_change_requests').select('*').eq('status','pending'),
-    sb.from('cj_teams').select('*').order('created_at'),
-    sb.from('cj_team_members').select('*').order('position'),
     sb.from('rules_topics').select('*').order('order_index'),
-    sb.from('library_entries').select('*').order('order_index'),
     sb.from('notifications').select('*').is('read_at',null).order('created_at'),
-    sb.from('war_heroes').select('*').order('class').order('name'),
-    sb.from('war_teams').select('*').order('created_at'),
-    sb.from('war_team_members').select('*').order('position'),
     sb.from('alliance_colors').select('*'),
     sb.from('presidency_queues').select('*'),
     sb.from('presidency_records').select('*')
@@ -1217,19 +1079,12 @@ async function loadAll(){
   if(!rTR.error&&rTR.data) TRANSFER_PERIOD=rTR.data;
   if(!rTRi.error&&rTRi.data) TRANSFER_INVITES=rTRi.data;
   if(!rIDR.error&&rIDR.data) ID_REQUESTS=rIDR.data;
-  var rCJT=results[11],rCJM=results[12],rRUL=results[13],rLIB=results[14],rNOT=results[15];
-  if(!rCJT.error&&rCJT.data) CJ_TEAMS=rCJT.data;
-  if(!rCJM.error&&rCJM.data) CJ_MEMBERS=rCJM.data;
+  var rRUL=results[11],rNOT=results[12],rAC=results[13];
   if(!rRUL.error&&rRUL.data) RULES_TOPICS=rRUL.data;
-  if(!rLIB.error&&rLIB.data) LIBRARY_ENTRIES=rLIB.data;
   if(!rNOT.error&&rNOT.data) PENDING_NOTIFS=rNOT.data;
-  var rWH=results[16], rWT=results[17], rWM=results[18], rAC=results[19];
-  if(!rWH.error&&rWH.data) WAR_HEROES=rWH.data;
-  if(!rWT.error&&rWT.data) WAR_TEAMS=rWT.data;
-  if(!rWM.error&&rWM.data) WAR_MEMBERS=rWM.data;
   // DB alliance colours override / extend the hard-coded ALLIANCE_COLORS defaults
   if(!rAC.error&&Array.isArray(rAC.data)) rAC.data.forEach(function(c){ if(c&&c.alliance) ALLIANCE_COLORS[c.alliance]=c.color; });
-  var rPQ=results[20], rPR=results[21];
+  var rPQ=results[14], rPR=results[15];
   if(!rPQ.error&&Array.isArray(rPQ.data)) rPQ.data.forEach(function(q){ if(q&&PRES_QUEUES[q.type]) PRES_QUEUES[q.type]=Array.isArray(q.alliances)?q.alliances:[]; });
   if(!rPR.error&&Array.isArray(rPR.data)) PRES_RECORDS=rPR.data;
   LOGS_LOADED=false;
@@ -1329,16 +1184,16 @@ var _lastView=null;
 // Phones discard a backgrounded PWA and reload it on return. Remember the
 // current screen so init() can put the user back where they were.
 var VIEW_KEY='s2901-view', VIEW_MAX_AGE=12*3600*1000;
-var VIEW_MODULES=['rotation','transfer','crazyjoe','warteam','rallytimer','beartrap','svslog','presidency','rules','library','ministers','adminpanel'];
+var VIEW_MODULES=['rotation','transfer','rallytimer','presidency','rules','ministers','adminpanel'];
 function saveViewState(y){
   if(!SESSION||SESSION.pending||SESSION.needsProfile) return;
   try{
     localStorage.setItem(VIEW_KEY,JSON.stringify({
       name:SESSION.name, t:Date.now(), y:Math.round(y==null?window.scrollY:y),
       MODULE:MODULE, ADMIN_TAB:ADMIN_TAB, PROFILE_OPEN:PROFILE_OPEN,
-      ROT_TAB:ROT_TAB, TR_TAB:TR_TAB, CJ_TAB:CJ_TAB, WAR_TAB:WAR_TAB, PRES_TAB:PRES_TAB, RULES_TAB:RULES_TAB,
+      ROT_TAB:ROT_TAB, TR_TAB:TR_TAB, PRES_TAB:PRES_TAB, RULES_TAB:RULES_TAB,
       MIN_PUB_TAB:MIN_PUB_TAB, MIN_ADMIN_VIEW:MIN_ADMIN_VIEW,
-      rules:RULES_SELECTED&&RULES_SELECTED.id, lib:LIBRARY_SELECTED&&LIBRARY_SELECTED.id
+      rules:RULES_SELECTED&&RULES_SELECTED.id
     }));
   }catch(e){}
 }
@@ -1351,11 +1206,10 @@ function restoreViewState(){
   if(v.MODULE==='ministers'&&!minIsVisible()) return null;
   MODULE=v.MODULE||null; PROFILE_OPEN=!MODULE&&!!v.PROFILE_OPEN;
   ADMIN_TAB=MODULE==='adminpanel'?(v.ADMIN_TAB||null):null;
-  ['ROT_TAB','TR_TAB','CJ_TAB','WAR_TAB','PRES_TAB','RULES_TAB','MIN_PUB_TAB','MIN_ADMIN_VIEW'].forEach(function(k){
+  ['ROT_TAB','TR_TAB','PRES_TAB','RULES_TAB','MIN_PUB_TAB','MIN_ADMIN_VIEW'].forEach(function(k){
     if(typeof v[k]==='string') window[k]=v[k];
   });
   if(MODULE==='rules'&&v.rules!=null) RULES_SELECTED=RULES_TOPICS.find(function(x){ return x.id===v.rules; })||null;
-  if(MODULE==='library'&&v.lib!=null) LIBRARY_SELECTED=LIBRARY_ENTRIES.find(function(x){ return x.id===v.lib; })||null;
   return v.y||0;
 }
 // Some screens load their data after the first render, so the page may still
@@ -1401,7 +1255,6 @@ function render(){
 // On phones Home has its own guard (d:1): the first back at Home lands below it,
 // shows "Press back again to exit" and leaves it off for 2 s, so a second back
 // in that time leaves the app. Desktop browsers keep the plain back at Home.
-// The screenshot viewer keeps its own entry above ours ({sprViewer:1}).
 var _navPopping=false, _navIgnorePops=0, _navIgnoreT=null, _navExitUntil=0, _navExitT=null;
 var NAV_EXIT_MS=2000;
 function navIsPhone(){
@@ -1421,7 +1274,7 @@ function navAppDepth(){
   if(!SESSION) return d;
   if(PROFILE_OPEN) return d+1;
   if(!MODULE) return d;
-  var sub=(MODULE==='adminpanel'&&ADMIN_TAB)||(MODULE==='svslog'&&SPR_SEL)||(MODULE==='transfer'&&window._trEditing);
+  var sub=(MODULE==='adminpanel'&&ADMIN_TAB)||(MODULE==='transfer'&&window._trEditing);
   return d+1+(sub?1:0);
 }
 function navWant(){
@@ -1434,8 +1287,6 @@ function navCur(){
 }
 function navSync(){
   if(_navPopping||_navIgnorePops) return;
-  var st=history.state;
-  if(st&&st.sprViewer) return; // the viewer owns the top entry while it is open
   var cur=navCur(), want=navWant();
   if(want>cur){
     try{ for(var i=cur+1;i<=want;i++) history.pushState({s2901:1,d:i},''); }catch(e){}
@@ -1461,10 +1312,8 @@ function navBack(){
 }
 window.addEventListener('popstate',function(){
   if(_navIgnorePops){ _navIgnorePops=0; clearTimeout(_navIgnoreT); return; } // our own history.go
-  var st=history.state;
-  if(st&&st.sprViewer) return;
   var cur=navCur();
-  if(navAppDepth()+(navIsPhone()?1:0)<=cur) return; // the entry above closed itself (screenshot viewer)
+  if(navAppDepth()+(navIsPhone()?1:0)<=cur) return; // the entry above closed itself
   if(navIsRoot()){
     // Popped the phone Home guard. A desktop Home has no guard, so nothing to do there.
     if(navIsPhone()) navExitHint();
@@ -1515,14 +1364,9 @@ function renderView(){
 
   if(MODULE==='rotation') renderRotApp(app);
   if(MODULE==='transfer') renderTransferApp(app);
-  if(MODULE==='crazyjoe')  renderCrazyJoeApp(app);
-  if(MODULE==='warteam')   renderWarTeamApp(app);
   if(MODULE==='rallytimer') renderRallyTimerApp(app);
-  if(MODULE==='beartrap')  renderBearTrapApp(app);
-  if(MODULE==='svslog')    renderSvsLogApp(app);
   if(MODULE==='presidency') renderPresidencyApp(app);
   if(MODULE==='rules')     renderRulesApp(app);
-  if(MODULE==='library')   renderLibraryApp(app);
   if(MODULE==='ministers') renderMinistersApp(app);
   if(MODULE==='adminpanel') renderAdminPanel(app);
   // Modules still emit their tab bar last; show it as a segmented control
@@ -1593,8 +1437,8 @@ async function dismissRoleNotif(id){
 
 
 // Home card visibility, at a glance:
-//   Rotation / Transfer / State Rules / Library — always shown
-//   Crazy Joe        — only if super admin or player has an alliance
+//   Rotation / Presidency / Transfer / State Rules — always shown
+//   Rally Timer      — only for rally admins
 //   Admin Panel      — only if super admin or player has any admin_roles row
 function renderHome(app){
   var myPlayer=ALL_PLAYERS.find(function(p){ return p.name===SESSION.name; });
@@ -1735,22 +1579,12 @@ function renderHome(app){
 // The module list behind both the Home screen and the desktop side rail, so
 // who sees which module is decided in one place.
 function homeModules(){
-  var myP=ALL_PLAYERS.find(function(p){ return p.name===SESSION.name; });
-  var hasAlliance=isSuperAdmin(SESSION.name)||(myP&&myP.alliance);
   function open(mod,reset){ return function(){ PROFILE_OPEN=false; MODULE=mod; if(reset) reset(); render(); }; }
   return [
     {id:'goRot',mod:'rotation',group:'Events',key:'rotation',color:MOD_COLORS.rotation.text,title:'Stronghold Rotation',short:'Rotation',sub:'Weekly fort & stronghold selection',
       go:open('rotation',function(){ ROT_TAB='board'; })},
-    hasAlliance&&{id:'goCj',mod:'crazyjoe',group:'Events',key:'crazyjoe',color:MOD_COLORS.crazyjoe.text,title:'Crazy Joe',short:'Crazy Joe',sub:'Team assignments for the event',
-      go:open('crazyjoe',function(){ CJ_TAB='board'; CJ_VIEW_ALLIANCE=null; })},
-    {id:'goWar',mod:'warteam',group:'Events',key:'warteam',color:MOD_COLORS.warteam.text,title:'War Team Builder',short:'War Teams',sub:'Rally leader & squad formations',
-      go:open('warteam',function(){ WAR_TAB='board'; WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[]; WAR_EDIT_HERO=undefined; })},
     isRallyAdmin(SESSION.name)&&{id:'goRally',mod:'rallytimer',group:'Events',key:'rallytimer',color:MOD_COLORS.rallytimer.text,title:'Rally Timer',short:'Rally Timer',sub:'March sync calculator',
       go:open('rallytimer')},
-    isBearAdmin(SESSION.name)&&{id:'goBear',mod:'beartrap',group:'Events',key:'beartrap',color:MOD_COLORS.beartrap.text,title:'Bear Trap',short:'Bear Trap',sub:'Hunt waves for BT1 & BT2',
-      go:open('beartrap',function(){ BT_LOADED=false; })},
-    isSvsLogViewer(SESSION.name)&&{id:'goSvsLog',mod:'svslog',group:'Events',key:'svslog',color:MOD_COLORS.svslog.text,title:'SvS Prep Records',short:'Prep Records',sub:'Top alliances & players by month',
-      go:open('svslog',function(){ SPR_LOADED=false; SPR_SEL=null; SPR_Q=''; })},
     minIsVisible()&&{id:'goMinisters',mod:'ministers',group:'Events',key:'ministers',color:'#d4a95e',title:'SvS Minister Applications',short:'Ministers',sub:'Free times & apply for a minister slot',
       go:open('ministers',function(){ MIN_PUB_TAB='avail'; })},
     {id:'goPresidency',mod:'presidency',group:'State',key:'presidency',color:MOD_COLORS.presidency.text,title:'Presidency Ledger',short:'Presidency',sub:'SFC & SvS Supreme rotation',
@@ -1758,9 +1592,7 @@ function homeModules(){
     {id:'goTransfer',mod:'transfer',group:'State',key:'transfer',color:MOD_COLORS.transfer.text,title:'Transfer Management',short:'Transfers',sub:'Invite tracking & player management',
       go:open('transfer',function(){ TR_TAB='list'; })},
     {id:'goRules',mod:'rules',group:'State',key:'rules',color:MOD_COLORS.rules.text,title:'State Rules',short:'State Rules',sub:'State rules & regulations',
-      go:open('rules',function(){ RULES_TAB='board'; RULES_SELECTED=null; })},
-    {id:'goLibrary',mod:'library',group:'State',key:'library',color:MOD_COLORS.library.text,title:'Library',short:'Library',sub:'Announcements & knowledge archive',
-      go:open('library',function(){ LIBRARY_SELECTED=null; LIBRARY_EDIT=undefined; })}
+      go:open('rules',function(){ RULES_TAB='board'; RULES_SELECTED=null; })}
   ].filter(Boolean);
 }
 function openAdminPanel(){ PROFILE_OPEN=false; MODULE='adminpanel'; ADMIN_TAB=null; render(); window.scrollTo(0,0); }
@@ -3695,8 +3527,6 @@ function renderRotAdmin(rc){
       // flows in this app.
       var cascade=[
         ['players','alliance'],
-        ['cj_teams','alliance'],
-        ['war_teams','alliance'],
         ['transfer_invites','alliance'],
         ['alliance_colors','alliance'],
         ['presidency_records','alliance']
@@ -3706,8 +3536,6 @@ function renderRotAdmin(rc){
         if(cr.error){ toast('Error ('+cascade[ci][0]+'): '+cr.error.message); return; }
       }
       ALL_PLAYERS.forEach(function(p){ if(p.alliance===al) p.alliance=newName; });
-      CJ_TEAMS.forEach(function(t){ if(t.alliance===al) t.alliance=newName; });
-      WAR_TEAMS.forEach(function(t){ if(t.alliance===al) t.alliance=newName; });
       TRANSFER_INVITES.forEach(function(i){ if(i.alliance===al) i.alliance=newName; });
       PRES_RECORDS.forEach(function(r){ if(r.alliance===al) r.alliance=newName; });
       var presTypes=['sfc','supreme'];
@@ -4663,8 +4491,6 @@ function renderAdminPlayers(ac){
         if(p) p.name=newId;
         ALLIANCE_REPS.forEach(function(r){ if(r.player_name===player) r.player_name=newId; });
         ADMIN_ROLES.forEach(function(r){ if(r.player_name===player) r.player_name=newId; });
-        WAR_MEMBERS.forEach(function(m){ if(m.player_name===player) m.player_name=newId; });
-        CJ_MEMBERS.forEach(function(m){ if(m.player_name===player) m.player_name=newId; });
         if(SESSION.name===player){ SESSION.name=newId; localStorage.setItem('wos-session',JSON.stringify(SESSION)); }
         toast('✅ Name changed: '+player+' → '+newId);
       } else {
@@ -4729,7 +4555,7 @@ function renderAdminPlayers(ac){
   ac.querySelectorAll('.del-account').forEach(function(btn){
     btn.addEventListener('click',async function(){
       var pl=btn.dataset.player;
-      if(!await confirmDanger('Permanently delete the account for '+pl+' and remove them from every team, role and rep list?',{title:'Delete account',confirmLabel:'Delete account',requireTyped:'DELETE'})) return;
+      if(!await confirmDanger('Permanently delete the account for '+pl+' and remove them from every role and rep list?',{title:'Delete account',confirmLabel:'Delete account',requireTyped:'DELETE'})) return;
       if(await deletePlayerAccount(pl)){ toast(pl+' deleted'); render(); }
     });
   });
@@ -4743,8 +4569,6 @@ async function deletePlayerAccount(pl){
   ADMIN_ROLES=ADMIN_ROLES.filter(function(x){ return x.player_name!==pl; });
   ALLIANCE_REPS=ALLIANCE_REPS.filter(function(x){ return x.player_name!==pl; });
   ID_REQUESTS=ID_REQUESTS.filter(function(x){ return x.player_name!==pl; });
-  WAR_MEMBERS=WAR_MEMBERS.filter(function(x){ return x.player_name!==pl; });
-  CJ_MEMBERS=CJ_MEMBERS.filter(function(x){ return x.player_name!==pl; });
   ALL_PLAYERS=ALL_PLAYERS.filter(function(p){ return p.name!==pl; });
   return true;
 }
@@ -4754,15 +4578,10 @@ async function deletePlayerAccount(pl){
 var ROLE_LIST=[
   {role:'moderator',        icon:'roles',      color:'#7a9c72', short:'General moderator status'},
   {role:'stronghold_admin', icon:'rotation',   color:'#a3b3c2', short:'Rotation reps & weekly rewards'},
-  {role:'cj_admin',         icon:'crazyjoe',   color:'#c48f6a', short:'Crazy Joe team assignments'},
-  {role:'war_admin',        icon:'warteam',    color:'#c97b6b', short:'War Team boards & hero list'},
   {role:'rally_admin',      icon:'rallytimer', color:'#c9974b', short:'Opens the Rally Timer'},
-  {role:'bear_admin',       icon:'beartrap',   color:'#7fb0c9', short:'Bear Trap waves & announcement'},
   {role:'presidency_admin', icon:'presidency', color:'#d9c27a', short:'Records & queues in the Presidency Ledger'},
   {role:'minister_admin',   icon:'ministers',  color:'#d4a95e', short:'Minister applications & time slots'},
-  {role:'troops_admin',     icon:'troops',     color:'#a3b3c2', short:'Views troop reports (read only)'},
-  {role:'svslog_viewer',    icon:'svslog',     color:'#a9b877', short:'Views SvS Prep Records (read only)'},
-  {role:'library_admin',    icon:'library',    color:'#c4a876', short:'Views & edits the Library'}
+  {role:'troops_admin',     icon:'troops',     color:'#a3b3c2', short:'Views troop reports (read only)'}
 ];
 function renderAdminRoles(ac){
   if(!isChief(SESSION.name)){
@@ -5109,11 +4928,7 @@ function renderLogsGuideContent(rc){
 // ── "HOW TO USE" GUIDE MODAL (generic, reused per module) ────────────
 var GUIDE_CONTENT = {
   rotation: { title:'🏯 Stronghold Rotation — How to use', render: renderRotationGuideContent },
-  library:  { title:'📚 Library — How to use',            render: renderLibraryGuideContent },
-  warteam:  { title:'⚔️ War Team Builder — How to use',   render: renderWarTeamGuideContent },
   rallytimer:{ title:'⏱️ Rally Timer — How to use',       render: renderRallyTimerGuideContent },
-  beartrap:  { title:'🐻 Bear Trap — How to use',         render: renderBearTrapGuideContent },
-  svslog:    { title:'🏅 SvS Prep Records — How to use',  render: renderSvsLogGuideContent },
   presidency:{ title:'👑 Presidency Ledger — How to use', render: renderPresidencyGuideContent },
   ministers: { title:'👑 SvS Minister Applications — How to use', render: renderMinisterGuideContent },
   troops:    { title:'🪖 Troops — How to use', render: renderTroopsGuideContent },
@@ -5190,31 +5005,6 @@ function renderRulesGuideContent(rc){
   }
   rc.innerHTML=html;
 }
-function renderLibraryGuideContent(rc){
-  var html=
-    guideSection('How it works')+
-    guideStep(1,'The Library is a knowledge archive for announcements, guides, and reference material — only players with the <strong>Library Admin</strong> role (or Super Admin) can open it.')+
-    guideStep(2,'Use <strong>+ New Entry</strong> to add a page: pick an emoji icon, a title, an optional short description, and write the content in Markdown.')+
-    guideStep(3,'Open any entry to <strong>Edit</strong>, <strong>Delete</strong>, or move it <strong>▲/▼</strong> to reorder the list.')+
-    '<div style="background:rgba(201,151,75,.08);border:1px solid rgba(201,151,75,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#c9b48a;">💡 Entries are shown to everyone who can open the Library, in the order you set here.</div>';
-  rc.innerHTML=html;
-}
-function renderWarTeamGuideContent(rc){
-  var html=
-    guideSection('How it works')+
-    guideStep(1,'Each <strong>Team</strong> represents a rally: a leader, a single formation (either ⚔️ Attack <em>or</em> 🛡️ Defense, never both), and a squad of other members.')+
-    guideStep(2,'A formation is 3 hero slots locked one-per-troop-class — slot 1 is always an <strong>Infantry</strong> hero, slot 2 <strong>Lancer</strong>, slot 3 <strong>Marksman</strong> — plus the troop-type percentages that must add up to 100%.')+
-    guideStep(3,'Squad members each pick a single hero (any class — only this one slot matters for a squad member) and automatically follow the leader\'s troop-percentage ratio, so you only set it once per team.')+
-    guideStep(4,'The <strong>Teams</strong> tab is a read-only board everyone can view — use <strong>📋 Copy</strong> on any team to paste a short announcement into the game.')+
-    '<div style="background:rgba(201,151,75,.08);border:1px solid rgba(201,151,75,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#c9b48a;">💡 While typing percentages, the remaining fields auto-cap so the total can never exceed 100%.</div>';
-  if(isWarAdmin(SESSION.name)){
-    html+=guideSection('As a War Team Admin, you can:','var(--green)');
-    html+=guideStep('•','Create, edit, and delete teams in the <strong>Admin</strong> tab.');
-    html+=guideStep('•','Use <strong>⧉ Duplicate</strong> on any team to clone it into a new one — rename it and hit Save.');
-    html+=guideStep('•','Manage the hero roster in the <strong>Heroes</strong> tab (add, edit, or delete). A hero can\'t be deleted while it\'s still used in a team or squad member\'s formation.');
-  }
-  rc.innerHTML=html;
-}
 function renderRallyTimerGuideContent(rc){
   rc.innerHTML=
     guideSection('How it works')+
@@ -5225,37 +5015,6 @@ function renderRallyTimerGuideContent(rc){
     guideStep(5,'Hit <strong>Copy</strong> to paste the full order into alliance chat. <strong>Save preset</strong> stores the current roster + duration as a shared preset that every rally admin can load — on any device.')+
     '<div style="background:rgba(201,151,75,.08);border:1px solid rgba(201,151,75,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#c9b48a;">💡 Access to this module is granted by a Super Admin. The list you are editing is saved to your account as you type, so it is the same on your phone and PC. Only you see it. Saved presets are shared across all rally admins.</div>';
 }
-function renderBearTrapGuideContent(rc){
-  rc.innerHTML=
-    guideSection('How it works')+
-    guideStep(1,'Switch between <strong>BT1</strong> and <strong>BT2</strong> at the top. Each trap has its own time and its own players. A player can only be in <strong>one wave of one trap</strong>.')+
-    guideStep(2,'Type names into a wave\'s <strong>Add names</strong> box. You can add several at once, split with <strong> - </strong> or a comma. Names with a dash inside, like <strong>Seo-yoon</strong>, stay whole.')+
-    guideStep(3,'Tap a name to <strong>move</strong> it to another wave or trap, send it to the <strong>Bench</strong>, fix its spelling, or <strong>remove</strong> it when the player leaves the alliance.')+
-    guideStep(4,'The <strong>Bench</strong> holds players who are in the alliance but not placed yet, for example new transfers. Adding a benched name to a wave moves it there.')+
-    guideStep(5,'In <strong>Setup</strong> set the time (UTC), the delay between waves, the number of waves (1 to 5), join max and the heroes line. Lowering the wave count sends the players of the removed waves to the Bench.')+
-    guideStep(6,'<strong>Copy</strong> puts the announcement on the clipboard, ready for alliance chat. <strong>Copy BT1 + BT2</strong> copies both traps at once.')+
-    guideStep(7,'<strong>Paste announcement</strong> fills a trap from an old announcement text. Players in that trap who are not in the text go to the Bench. Nobody is deleted.')+
-    '<div style="background:rgba(201,151,75,.08);border:1px solid rgba(201,151,75,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#c9b48a;">💡 Only the Super Admin and Bear Trap Admins can open this module. All of them share the same lists, and every change is saved right away.</div>';
-}
-function renderSvsLogGuideContent(rc){
-  var html=
-    guideSection('How it works')+
-    guideStep(1,'Each record is one <strong>SvS preparation</strong>: its date, the <strong>opponent state</strong>, whether we <strong>won or lost</strong> the prep, and the top <strong>alliances</strong> and <strong>players</strong> by total points.')+
-    guideStep(2,'The newest record is at the top. Tap a record to see both ranked lists with the full points.')+
-    guideStep(3,'Use <strong>Search</strong> to find every record a player or alliance appears in, and the year buttons to narrow the list.')+
-    guideStep(4,'A record can have up to <strong>5 screenshots</strong> (📷 on the list). Tap one to see it full screen; swipe or use the arrows to move between them, the back button closes it.');
-  if(isSuperAdmin(SESSION.name)){
-    html+=guideSection('Super Admin','#a9b877')+
-      guideStep(1,'<strong>+ New record</strong> opens the form. Add as many alliance and player rows as you need; empty rows are ignored.')+
-      guideStep(2,'Points can be typed as <strong>12,540,300</strong>, <strong>12.5M</strong> or <strong>850K</strong>. Both lists are sorted by points when you save.')+
-      guideStep(3,'Picking a registered player fills in their alliance. Players and alliances from other states can be typed freely.')+
-      guideStep(4,'<strong>+ Add screenshots</strong> in the form adds up to 5 pictures. They are made smaller on your phone before upload and are only saved when you press <strong>Save</strong>; ✕ removes one.')+
-      guideStep(5,'Open a record to <strong>Edit</strong> or <strong>Delete</strong> it. Deleting a record also deletes its screenshots. Every change is kept in Admin Panel › Logs.');
-  }
-  html+='<div style="background:rgba(201,151,75,.08);border:1px solid rgba(201,151,75,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#c9b48a;">💡 Only the Super Admin and players given the SvS Prep Records Viewer role can open this module. Viewers can read it but not change it.</div>';
-  rc.innerHTML=html;
-}
-
 function renderPresidencyGuideContent(rc){
   var html=
     guideSection('How it works')+
@@ -7030,595 +6789,7 @@ function renderRulesAdmin(el){
   });
 }
 
-// ── LIBRARY ───────────────────────────────────────────────────
-function renderLibraryApp(app){
-  if(!isLibraryAdmin(SESSION.name)){
-    app.innerHTML =
-      buildModuleHeader('library','📚','Library','Announcements & knowledge archive')+
-      '<div class="content"><div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div></div>';
-    document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
-    return;
-  }
-  app.innerHTML =
-    buildModuleHeader('library','📚','Library','Announcements & knowledge archive','library')+
-    '<div id="libraryContent" class="content"></div>';
-  document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; LIBRARY_SELECTED=null; LIBRARY_EDIT=undefined; render(); });
-  document.getElementById('guideBtn').addEventListener('click',function(){ openGuideModal('library'); });
-  renderLibraryContent();
-}
-
-function renderLibraryContent(){
-  var el = document.getElementById('libraryContent'); if(!el) return;
-  if(LIBRARY_EDIT!==undefined) renderLibraryForm(el);
-  else if(LIBRARY_SELECTED) renderLibraryDetail(el);
-  else renderLibraryGrid(el);
-}
-
-function renderLibraryDetail(el){
-  var t = LIBRARY_SELECTED;
-  var idx = LIBRARY_ENTRIES.findIndex(function(x){ return x.id===t.id; });
-  el.innerHTML =
-    '<div class="rules-detail">'+
-      '<button class="rules-detail-back" id="libraryBack">← Back</button>'+
-      '<div class="rules-detail-header">'+
-        '<div class="rules-detail-icon">'+t.emoji+'</div>'+
-        '<div>'+
-          '<div class="rules-detail-title">'+escHtml(t.title)+'</div>'+
-          (t.description?'<div class="rules-detail-desc">'+escHtml(t.description)+'</div>':'')+
-        '</div>'+
-      '</div>'+
-      '<div class="rules-md">'+
-        (t.content ? simpleMarkdown(t.content) : '<p style="color:var(--t2);font-style:italic;">No content yet.</p>')+
-      '</div>'+
-      '<div style="display:flex;gap:8px;margin-top:16px;">'+
-        (idx>0?'<button class="btn btn-g btn-sm" id="libraryMoveUpBtn" style="width:auto;padding:13px 16px;">▲</button>':'')+
-        (idx<LIBRARY_ENTRIES.length-1?'<button class="btn btn-g btn-sm" id="libraryMoveDnBtn" style="width:auto;padding:13px 16px;">▼</button>':'')+
-        '<button class="btn btn-g btn-sm" id="libraryEditBtn" style="flex:1;">Edit</button>'+
-        '<button class="btn btn-d btn-sm" id="libraryDelBtn" style="flex:1;">Delete</button>'+
-      '</div>'+
-    '</div>';
-  document.getElementById('libraryBack').addEventListener('click',function(){ LIBRARY_SELECTED=null; renderLibraryContent(); });
-  document.getElementById('libraryEditBtn').addEventListener('click',function(){ LIBRARY_EDIT=LIBRARY_SELECTED; renderLibraryContent(); });
-  document.getElementById('libraryDelBtn').addEventListener('click',async function(){
-    if(!await confirmDanger('Delete this library entry? It disappears for everyone.',{title:'Delete entry',confirmLabel:'Delete'})) return;
-    var tid=t.id;
-    var r=await sb.from('library_entries').delete().eq('id',tid);
-    if(r.error){ toast('Error: '+r.error.message); return; }
-    LIBRARY_ENTRIES=LIBRARY_ENTRIES.filter(function(x){ return x.id!==tid; });
-    LIBRARY_SELECTED=null;
-    toast('🗑 Deleted'); renderLibraryContent();
-  });
-  var moveUpBtn=document.getElementById('libraryMoveUpBtn');
-  if(moveUpBtn) moveUpBtn.addEventListener('click',async function(){
-    var a=LIBRARY_ENTRIES[idx],b=LIBRARY_ENTRIES[idx-1];
-    var tmpO=a.order_index; a.order_index=b.order_index; b.order_index=tmpO;
-    var r1=await sb.from('library_entries').update({order_index:a.order_index}).eq('id',a.id);
-    var r2=await sb.from('library_entries').update({order_index:b.order_index}).eq('id',b.id);
-    if(r1.error||r2.error){ toast('Error: '+(r1.error||r2.error).message); }
-    LIBRARY_ENTRIES.sort(function(x,y){ return x.order_index-y.order_index; });
-    renderLibraryContent();
-  });
-  var moveDnBtn=document.getElementById('libraryMoveDnBtn');
-  if(moveDnBtn) moveDnBtn.addEventListener('click',async function(){
-    var a=LIBRARY_ENTRIES[idx],b=LIBRARY_ENTRIES[idx+1];
-    var tmpO=a.order_index; a.order_index=b.order_index; b.order_index=tmpO;
-    var r1=await sb.from('library_entries').update({order_index:a.order_index}).eq('id',a.id);
-    var r2=await sb.from('library_entries').update({order_index:b.order_index}).eq('id',b.id);
-    if(r1.error||r2.error){ toast('Error: '+(r1.error||r2.error).message); }
-    LIBRARY_ENTRIES.sort(function(x,y){ return x.order_index-y.order_index; });
-    renderLibraryContent();
-  });
-}
-
-function renderLibraryGrid(el){
-  var newBtnHtml = '<button class="btn btn-p" id="libraryNewBtn" style="margin-bottom:14px;">+ New entry</button>';
-  if(!LIBRARY_ENTRIES.length){
-    el.innerHTML = newBtnHtml +
-      '<div class="rules-empty">'+
-        '<div class="rules-empty-icon">📚</div>'+
-        '<div class="rules-empty-text">No entries yet.<br>Add one with the button above.</div>'+
-      '</div>';
-  } else {
-    var cards = LIBRARY_ENTRIES.map(function(t){
-      return '<div class="rules-topic-card" data-tid="'+t.id+'">'+
-        '<div class="rules-topic-icon">'+t.emoji+'</div>'+
-        '<div class="rules-topic-title">'+escHtml(t.title)+'</div>'+
-        (t.description?'<div class="rules-topic-desc">'+escHtml(t.description)+'</div>':'')+
-      '</div>';
-    }).join('');
-    el.innerHTML = newBtnHtml + '<div class="rules-grid">'+cards+'</div>';
-  }
-  document.getElementById('libraryNewBtn').addEventListener('click',function(){ LIBRARY_EDIT={}; renderLibraryContent(); });
-  el.querySelectorAll('.rules-topic-card').forEach(function(card){
-    card.addEventListener('click',function(){
-      var tid=card.dataset.tid;
-      LIBRARY_SELECTED=LIBRARY_ENTRIES.find(function(x){ return x.id===tid; });
-      renderLibraryContent();
-    });
-  });
-}
-
-function renderLibraryForm(el){
-  var e = LIBRARY_EDIT || {};
-  var isNew = !e.id;
-  el.innerHTML =
-    '<div id="libraryEditForm" style="background:var(--surface);border:1px solid var(--b);border-radius:16px;padding:16px;margin-bottom:14px;">'+
-      '<div style="font-size:12px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">'+
-        (isNew?'New Entry':'Edit Entry')+
-      '</div>'+
-      '<div class="field">'+
-        '<label class="lbl">Emoji</label>'+
-        '<input class="inp" id="libraryEmoji" value="'+(e.emoji||'📌')+'" placeholder="📌" style="font-size:22px;max-width:80px;">'+
-      '</div>'+
-      '<div class="field">'+
-        '<label class="lbl">Title</label>'+
-        '<input class="inp" id="libraryTitle" value="'+(e.title?escHtml(e.title):'')+'" placeholder="e.g. Event Announcement">'+
-      '</div>'+
-      '<div class="field">'+
-        '<label class="lbl">Short Description (optional)</label>'+
-        '<input class="inp" id="libraryDesc" value="'+(e.description?escHtml(e.description):'')+'" placeholder="One-line summary">'+
-      '</div>'+
-      '<div class="field">'+
-        '<label class="lbl">Content (Markdown)</label>'+
-        '<textarea class="inp" id="libraryContentField" rows="10" style="resize:vertical;font-family:var(--mono);font-size:12px;line-height:1.6;" placeholder="# Title&#10;&#10;## Section&#10;&#10;- Item 1&#10;- Item 2">'+(e.content?e.content.replace(/</g,'&lt;'):'')+'</textarea>'+
-      '</div>'+
-      '<div style="display:flex;gap:8px;">'+
-        '<button class="btn btn-p" id="librarySaveBtn" style="flex:1;">'+(isNew?'Add Entry':'Save Changes')+'</button>'+
-        '<button class="btn btn-g btn-sm" id="libraryCancelBtn" style="width:auto;padding:13px 18px;">Cancel</button>'+
-      '</div>'+
-      (e.id?'<div style="margin-top:10px;">'+
-        '<div style="height:1px;background:var(--b);margin-bottom:10px;"></div>'+
-        '<div style="font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Markdown Preview</div>'+
-        '<div class="rules-md" id="libraryMdPreview" style="font-size:12px;">'+simpleMarkdown(e.content||'')+'</div>'+
-      '</div>':'')+
-    '</div>';
-
-  document.getElementById('libraryCancelBtn').addEventListener('click',function(){ LIBRARY_EDIT=undefined; renderLibraryContent(); });
-
-  var contentTa = document.getElementById('libraryContentField');
-  var previewEl = document.getElementById('libraryMdPreview');
-  if(contentTa && previewEl){
-    contentTa.addEventListener('input',function(){ previewEl.innerHTML=simpleMarkdown(contentTa.value); });
-  }
-
-  document.getElementById('librarySaveBtn').addEventListener('click',async function(){
-    var emoji = (document.getElementById('libraryEmoji').value.trim()||'📌');
-    var title = document.getElementById('libraryTitle').value.trim();
-    var desc  = document.getElementById('libraryDesc').value.trim();
-    var content = document.getElementById('libraryContentField').value;
-    if(!title){ toast('⚠️ Title required'); return; }
-    var saveBtn=document.getElementById('librarySaveBtn');
-    saveBtn.disabled=true; saveBtn.textContent='Saving...';
-    if(LIBRARY_EDIT&&LIBRARY_EDIT.id){
-      var r=await sb.from('library_entries').update({emoji,title,description:desc,content}).eq('id',LIBRARY_EDIT.id).select().single();
-      if(r.error){ toast('Error: '+r.error.message); saveBtn.disabled=false; saveBtn.textContent='Save Changes'; return; }
-      LIBRARY_ENTRIES=LIBRARY_ENTRIES.map(function(x){ return x.id===r.data.id?r.data:x; });
-      LIBRARY_SELECTED=r.data;
-    } else {
-      var maxOrder = LIBRARY_ENTRIES.length ? Math.max.apply(null,LIBRARY_ENTRIES.map(function(x){ return x.order_index||0; }))+1 : 0;
-      var r=await sb.from('library_entries').insert({emoji,title,description:desc,content,order_index:maxOrder}).select().single();
-      if(r.error){ toast('Error: '+r.error.message); saveBtn.disabled=false; saveBtn.textContent='Add Entry'; return; }
-      LIBRARY_ENTRIES.push(r.data);
-      LIBRARY_SELECTED=null;
-    }
-    LIBRARY_EDIT=undefined; toast('✅ Saved!'); renderLibraryContent();
-  });
-}
-
-// ── CRAZY JOE ─────────────────────────────────────────────────
-
-function renderCrazyJoeApp(app){
-  var isSuper = isSuperAdmin(SESSION.name);
-  var isCjAdm = isCjAdmin(SESSION.name);
-  var myPlayer = ALL_PLAYERS.find(function(p){ return p.name===SESSION.name; });
-  var myAlliance = isSuper ? null : (myPlayer&&myPlayer.alliance ? myPlayer.alliance : null);
-
-  // Gate: non-super must have alliance
-  if(!isSuper && !myAlliance){
-    app.innerHTML=
-      buildModuleHeader('crazyjoe','🤪','Crazy Joe','Team Assignments')+
-      '<div class="empty"><div class="empty-icon">⚠️</div><p>Please set your Alliance in your profile before accessing this module.</p></div>';
-    document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
-    return;
-  }
-
-  // Super admin: alliance picker (view all or filter)
-  var viewAlliance = isSuper ? (CJ_VIEW_ALLIANCE||'__all__') : myAlliance;
-
-  var tabs = [{id:'board',icon:'👥',label:'Teams'}];
-  if(isCjAdm) tabs.push({id:'admin',icon:'⚙️',label:'Admin'});
-
-  var navHtml = tabs.map(function(t){
-    return '<button class="nav-btn '+(CJ_TAB===t.id?'on':'')+'" data-tab="'+t.id+'">'+
-      '<span class="ic">'+t.icon+'</span>'+t.label+'</button>';
-  }).join('');
-
-  app.innerHTML=
-    buildModuleHeader('crazyjoe','🤪','Crazy Joe','Team Assignments')+
-    '<div class="content" id="cjContent"></div>'+
-    '<div class="footer">© 2026 State 2901 · All rights reserved · Designed by Otto</div>'+
-    '<div class="nav">'+navHtml+'</div>';
-
-  document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
-  app.querySelectorAll('.nav-btn').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      CJ_TAB=btn.dataset.tab;
-      app.querySelectorAll('.nav .nav-btn').forEach(function(b){ b.classList.toggle('on',b.dataset.tab===CJ_TAB); });
-      renderCjContent();
-    });
-  });
-
-  var cjEl = document.getElementById('cjContent');
-
-  function renderCjContent(){
-    if(CJ_TAB==='board') renderCjBoard(cjEl, viewAlliance, isSuper, isCjAdm, myAlliance);
-    if(CJ_TAB==='admin' && isCjAdm) renderCjAdmin(cjEl, isSuper, myAlliance);
-  }
-  renderCjContent();
-}
-
-function getCjAllianceFilter(isSuper, viewAlliance, myAlliance){
-  if(isSuper && viewAlliance && viewAlliance!=='__all__') return viewAlliance;
-  if(isSuper && (!viewAlliance||viewAlliance==='__all__')) return null; // all
-  return myAlliance;
-}
-
-function renderCjBoard(el, viewAlliance, isSuper, isCjAdm, myAlliance){
-  // Alliance selector for super admin
-  var allianceFilter = getCjAllianceFilter(isSuper, viewAlliance, myAlliance);
-
-  var alliances = [];
-  if(isSuper){
-    alliances = [...new Set(CJ_TEAMS.map(function(t){ return t.alliance; }))].sort();
-  }
-
-  var superAlliancePicker = '';
-  if(isSuper){
-    var alOpts = '<option value="__all__"'+(CJ_VIEW_ALLIANCE===null||CJ_VIEW_ALLIANCE==='__all__'?' selected':'')+'>All Alliances</option>'+
-      alliances.map(function(al){
-        return '<option value="'+al+'"'+(CJ_VIEW_ALLIANCE===al?' selected':'')+'>'+al+'</option>';
-      }).join('');
-    superAlliancePicker =
-      '<select class="sel" id="cjAllianceSel" aria-label="View alliance" style="margin-bottom:6px;">'+alOpts+'</select>';
-  }
-
-  // Filter teams
-  var teams = allianceFilter
-    ? CJ_TEAMS.filter(function(t){ return t.alliance===allianceFilter; })
-    : CJ_TEAMS;
-
-  if(!teams.length && !isSuper){
-    el.innerHTML = superAlliancePicker +
-      '<div class="empty"><div class="empty-icon">👥</div><p>No teams set up yet.<br>Your alliance admin will configure the teams.</p></div>';
-    return;
-  }
-  if(!teams.length && isSuper){
-    el.innerHTML = superAlliancePicker +
-      '<div class="empty"><div class="empty-icon">👥</div><p>No teams found'+(allianceFilter?' for '+allianceFilter:'')+'.</p></div>';
-    var alSel=el.querySelector('#cjAllianceSel');
-    if(alSel) alSel.addEventListener('change',function(){ CJ_VIEW_ALLIANCE=this.value==='__all__'?null:this.value; render(); });
-    return;
-  }
-
-  // Group by alliance if showing all
-  var grouped = {};
-  teams.forEach(function(t){
-    if(!grouped[t.alliance]) grouped[t.alliance]=[];
-    grouped[t.alliance].push(t);
-  });
-
-  var alKeys = Object.keys(grouped).sort();
-
-  var html = superAlliancePicker;
-
-  alKeys.forEach(function(al){
-    var alTeams = grouped[al];
-    var canCopy = isCjAdm && (isSuper || al===myAlliance);
-    if(alKeys.length>1||canCopy){
-      html += '<div class="glabel-row" style="margin-top:4px;"><span class="glabel" style="color:'+(ALLIANCE_COLORS[al]||'var(--t3)')+';">'+escHtml(al)+'<span class="glabel-n">'+alTeams.length+' team'+(alTeams.length===1?'':'s')+'</span></span>'+
-        (canCopy?'<button class="link-btn" id="cjCopyAll_'+al+'">Copy all</button>':'')+'</div>';
-    }
-
-    html += '<div class="team-grid">';
-    alTeams.forEach(function(team){
-      var members = CJ_MEMBERS.filter(function(m){ return m.team_id===team.id; })
-        .sort(function(a,b){ return a.position-b.position; });
-      var memberCount = members.length;
-      var countColor = memberCount>=6?'#a6cf9c':memberCount===0?'var(--t3)':'var(--orange)';
-
-      html +=
-        '<div class="team-card"><div class="team-hdr"><span class="team-name">'+escHtml(team.team_name)+'</span>'+
-          '<span class="team-count" style="color:'+countColor+';">'+memberCount+' / 6</span>'+
-          (canCopy?'<button class="link-btn" id="cjCopyTeam_'+team.id+'">Copy</button>':'')+
-        '</div>'+
-        '<div class="group" style="margin-bottom:14px;">'+
-          (memberCount===0
-            ? '<div class="ord-row"><span class="ord-kind" style="color:var(--t3);">No members yet</span></div>'
-            : members.map(function(m,i){
-                return '<div class="ord-row"><span class="ord-n">'+(i+1)+'</span><span class="ord-kind" style="color:var(--t);font-size:15px;font-weight:600;">'+escHtml(m.player_name)+'</span></div>';
-              }).join(''))+
-        '</div></div>';
-    });
-    html += '</div>';
-  });
-
-  el.innerHTML=html;
-
-  // Alliance picker change
-  var alSel=el.querySelector('#cjAllianceSel');
-  if(alSel) alSel.addEventListener('change',function(){ CJ_VIEW_ALLIANCE=this.value==='__all__'?null:this.value; render(); });
-
-  // Copy single team
-  el.querySelectorAll('[id^="cjCopyTeam_"]').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      var tid=btn.id.replace('cjCopyTeam_','');
-      var team=CJ_TEAMS.find(function(t){ return t.id===tid; });
-      if(!team) return;
-      var members=CJ_MEMBERS.filter(function(m){ return m.team_id===tid; }).sort(function(a,b){ return a.position-b.position; });
-      var text='👥 '+team.team_name+' ('+members.length+'/6)\n'+'─'.repeat(20)+'\n'+
-        members.map(function(m,i){ return (i+1)+'. '+m.player_name; }).join('\n');
-      navigator.clipboard.writeText(text).then(function(){ toast('✅ Team copied!'); });
-    });
-  });
-
-  // Copy all teams per alliance
-  alKeys.forEach(function(al){
-    var btn=el.querySelector('#cjCopyAll_'+al);
-    if(!btn) return;
-    btn.addEventListener('click',function(){
-      var alTeams=grouped[al];
-      var lines=['🤪 CRAZY JOE — '+al,'━'.repeat(24),''];
-      alTeams.forEach(function(team){
-        var members=CJ_MEMBERS.filter(function(m){ return m.team_id===team.id; }).sort(function(a,b){ return a.position-b.position; });
-        lines.push('👥 '+team.team_name+' ('+members.length+'/6)');
-        members.forEach(function(m,i){ lines.push('  '+(i+1)+'. '+m.player_name); });
-        lines.push('');
-      });
-      navigator.clipboard.writeText(lines.join('\n')).then(function(){ toast('✅ All teams copied!'); });
-    });
-  });
-}
-
-function renderCjAdmin(el, isSuper, myAlliance){
-  // Admin sees only their alliance teams (super sees all)
-  var myTeams = isSuper ? CJ_TEAMS : CJ_TEAMS.filter(function(t){ return t.alliance===myAlliance; });
-
-  // My alliance players from DB (for picker)
-  var alliancePlayers = isSuper ? ALL_PLAYERS : ALL_PLAYERS.filter(function(p){
-    return p.alliance && p.alliance.toLowerCase()===(myAlliance||'').toLowerCase();
-  });
-
-  var teamListHtml = myTeams.length===0
-    ? '<div class="empty" style="padding:20px 0;"><div class="empty-icon">👥</div><p>No teams yet. Create your first team below.</p></div>'
-    : myTeams.map(function(team){
-        var members = CJ_MEMBERS.filter(function(m){ return m.team_id===team.id; }).sort(function(a,b){ return a.position-b.position; });
-        return '<div class="card" style="margin-bottom:10px;">'+
-          '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">'+
-            '<div>'+
-              '<div style="font-size:13px;font-weight:800;">'+escHtml(team.team_name)+'</div>'+
-              (isSuper?'<div style="font-size:10px;color:var(--t3);">'+team.alliance+'</div>':'')+
-            '</div>'+
-            '<div style="display:flex;gap:6px;">'+
-              '<button class="btn btn-g btn-sm cjEditTeamBtn" data-id="'+team.id+'" style="font-size:11px;">✏️ Edit</button>'+
-              '<button class="btn btn-d btn-sm cjDelTeamBtn" data-id="'+team.id+'" style="font-size:11px;">🗑</button>'+
-            '</div>'+
-          '</div>'+
-          '<div style="font-size:11px;color:var(--t3);">'+members.length+'/6 members — '+
-            (members.length?members.map(function(m){ return m.player_name; }).join(', '):'Empty')+
-          '</div>'+
-        '</div>';
-      }).join('');
-
-  // Alliance selector for super admin when creating
-  var superAlSelect = isSuper
-    ? '<div class="field"><label class="lbl">Alliance</label>'+
-        '<input class="inp" id="cjFormAlliance" placeholder="Alliance name (e.g. BST)" value="'+(CJ_VIEW_ALLIANCE&&CJ_VIEW_ALLIANCE!=='__all__'?CJ_VIEW_ALLIANCE:'')+'" autocomplete="off">'+
-      '</div>'
-    : '';
-
-  // Member builder
-  var memberRows = '';
-  for(var i=1;i<=6;i++){
-    // DB player options for this alliance
-    var pOpts = '<option value="">— Select from roster —</option>'+
-      alliancePlayers.map(function(p){ return '<option value="'+escHtml(p.name)+'">'+escHtml(p.name)+(p.alliance?' ['+p.alliance+']':'')+'</option>'; }).join('');
-    memberRows +=
-      '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;" id="cjMemberRow_'+i+'">'+
-        '<span style="font-size:11px;font-weight:800;color:var(--t3);width:14px;flex-shrink:0;">'+i+'.</span>'+
-        '<select class="sel" id="cjMemberSel_'+i+'" style="flex:1;font-size:12px;">'+pOpts+'</select>'+
-        '<input class="inp" id="cjMemberMan_'+i+'" placeholder="or type name" style="flex:1;font-size:12px;" autocomplete="off">'+
-      '</div>';
-  }
-
-  el.innerHTML=
-    '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:rgba(230,213,180,.45);margin-bottom:10px;">Current Teams</div>'+
-    teamListHtml+
-    '<div style="height:1px;background:rgba(255,255,255,.07);margin:16px 0;"></div>'+
-    '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:rgba(230,213,180,.45);margin-bottom:10px;" id="cjFormTitle">➕ Add New Team</div>'+
-    '<div id="cjFormCard" class="card" style="margin-bottom:12px;">'+
-      superAlSelect+
-      '<div class="field"><label class="lbl">Team Name</label>'+
-        '<input class="inp" id="cjTeamName" placeholder="e.g. Team Alpha" autocomplete="off">'+
-      '</div>'+
-      '<div class="field">'+
-        '<label class="lbl">Members <span style="font-size:10px;color:var(--t3);font-weight:500;">(select from roster or type manually)</span></label>'+
-        memberRows+
-      '</div>'+
-      '<div style="display:flex;gap:8px;">'+
-        '<button class="btn btn-p" id="cjSaveTeam" style="flex:1;">Save Team</button>'+
-        '<button class="btn btn-g" id="cjCancelEdit" style="display:none;flex:1;">Cancel</button>'+
-      '</div>'+
-      '<div class="err" id="cjFormErr"></div>'+
-    '</div>';
-
-  // Bind edit/delete
-  el.querySelectorAll('.cjEditTeamBtn').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      var tid=btn.dataset.id;
-      var team=CJ_TEAMS.find(function(t){ return t.id===tid; });
-      if(!team) return;
-      CJ_EDIT_TEAM=team;
-      document.getElementById('cjFormTitle').textContent='✏️ Edit Team';
-      document.getElementById('cjTeamName').value=team.team_name;
-      if(isSuper&&document.getElementById('cjFormAlliance')) document.getElementById('cjFormAlliance').value=team.alliance||'';
-      document.getElementById('cjCancelEdit').style.display='';
-      // Fill members
-      var members=CJ_MEMBERS.filter(function(m){ return m.team_id===tid; }).sort(function(a,b){ return a.position-b.position; });
-      for(var i=1;i<=6;i++){
-        var m=members[i-1];
-        var selEl=document.getElementById('cjMemberSel_'+i);
-        var manEl=document.getElementById('cjMemberMan_'+i);
-        if(!m){ if(selEl) selEl.value=''; if(manEl) manEl.value=''; continue; }
-        // Check if name matches a roster option
-        var matchOpt=selEl?Array.from(selEl.options).find(function(o){ return o.value===m.player_name; }):null;
-        if(matchOpt){ selEl.value=m.player_name; if(manEl) manEl.value=''; }
-        else { if(selEl) selEl.value=''; if(manEl) manEl.value=m.player_name; }
-      }
-      document.getElementById('cjFormCard').scrollIntoView({behavior:'smooth',block:'start'});
-    });
-  });
-
-  el.querySelectorAll('.cjDelTeamBtn').forEach(function(btn){
-    btn.addEventListener('click',async function(){
-      var tid=btn.dataset.id;
-      var team=CJ_TEAMS.find(function(t){ return t.id===tid; });
-      if(!team) return;
-      if(!await confirmDanger('Delete team "'+team.team_name+'"? This cannot be undone.',{title:'Delete team',confirmLabel:'Delete team'})) return;
-      btn.disabled=true;
-      await sb.from('cj_team_members').delete().eq('team_id',tid);
-      await sb.from('cj_teams').delete().eq('id',tid);
-      CJ_TEAMS=CJ_TEAMS.filter(function(t){ return t.id!==tid; });
-      CJ_MEMBERS=CJ_MEMBERS.filter(function(m){ return m.team_id!==tid; });
-      toast('✅ Team deleted.');
-      renderCjAdmin(el, isSuper, myAlliance);
-    });
-  });
-
-  document.getElementById('cjCancelEdit').addEventListener('click',function(){
-    CJ_EDIT_TEAM=null;
-    document.getElementById('cjFormTitle').textContent='➕ Add New Team';
-    document.getElementById('cjTeamName').value='';
-    for(var i=1;i<=6;i++){
-      var s=document.getElementById('cjMemberSel_'+i); if(s) s.value='';
-      var m=document.getElementById('cjMemberMan_'+i); if(m) m.value='';
-    }
-    if(isSuper&&document.getElementById('cjFormAlliance')) document.getElementById('cjFormAlliance').value='';
-    document.getElementById('cjCancelEdit').style.display='none';
-    document.getElementById('cjFormTitle').textContent='➕ Add New Team';
-  });
-
-  // When a roster select changes, clear the manual input and vice versa
-  for(var i=1;i<=6;i++){
-    (function(idx){
-      var selEl=document.getElementById('cjMemberSel_'+idx);
-      var manEl=document.getElementById('cjMemberMan_'+idx);
-      if(selEl) selEl.addEventListener('change',function(){ if(this.value&&manEl) manEl.value=''; });
-      if(manEl) manEl.addEventListener('input',function(){ if(this.value.trim()&&selEl) selEl.value=''; });
-    })(i);
-  }
-
-  document.getElementById('cjSaveTeam').addEventListener('click',async function(){
-    var saveBtn=this;
-    var teamName=document.getElementById('cjTeamName').value.trim();
-    var alliance=isSuper?(document.getElementById('cjFormAlliance')?document.getElementById('cjFormAlliance').value.trim().toUpperCase():''):myAlliance;
-    var errEl=document.getElementById('cjFormErr');
-    errEl.textContent='';
-
-    if(!teamName){ errEl.textContent='Team name is required.'; return; }
-    if(!alliance){ errEl.textContent='Alliance is required.'; return; }
-
-    // Collect members (priority: manual input > select)
-    var members=[];
-    for(var i=1;i<=6;i++){
-      var manEl=document.getElementById('cjMemberMan_'+i);
-      var selEl=document.getElementById('cjMemberSel_'+i);
-      var name=(manEl&&manEl.value.trim())||(selEl&&selEl.value)||'';
-      if(name) members.push({name:name,pos:members.length+1});
-    }
-
-    saveBtn.disabled=true; saveBtn.textContent='Saving...';
-
-    try{
-      var teamId;
-      if(CJ_EDIT_TEAM){
-        // Update team
-        var upd=await sb.from('cj_teams').update({team_name:teamName,alliance:alliance}).eq('id',CJ_EDIT_TEAM.id).select().single();
-        if(upd.error) throw upd.error;
-        teamId=CJ_EDIT_TEAM.id;
-        CJ_TEAMS=CJ_TEAMS.map(function(t){ return t.id===teamId?upd.data:t; });
-        // Delete old members
-        await sb.from('cj_team_members').delete().eq('team_id',teamId);
-        CJ_MEMBERS=CJ_MEMBERS.filter(function(m){ return m.team_id!==teamId; });
-      } else {
-        // Insert team
-        var ins=await sb.from('cj_teams').insert({team_name:teamName,alliance:alliance}).select().single();
-        if(ins.error) throw ins.error;
-        teamId=ins.data.id;
-        CJ_TEAMS.push(ins.data);
-      }
-
-      // Insert members
-      if(members.length){
-        var mRows=members.map(function(m){ return {team_id:teamId,player_name:m.name,position:m.pos}; });
-        var mIns=await sb.from('cj_team_members').insert(mRows).select();
-        if(mIns.error) throw mIns.error;
-        CJ_MEMBERS=CJ_MEMBERS.concat(mIns.data);
-      }
-
-      CJ_EDIT_TEAM=null;
-      toast('✅ Team saved!');
-      renderCjAdmin(el, isSuper, myAlliance);
-    } catch(e){
-      errEl.textContent='Error: '+(e.message||'Unknown error');
-    } finally {
-      saveBtn.disabled=false; saveBtn.textContent='Save Team';
-    }
-  });
-}
-
 function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
-// ── CRAZY JOE END ──────────────────────────────────────────────
-
-// ── WAR TEAM BUILDER ──────────────────────────────────────────
-
-function renderWarTeamApp(app){
-  var isAdm = isWarAdmin(SESSION.name);
-  if(!isAdm && WAR_TAB!=='board') WAR_TAB='board';
-
-  var tabs = [{id:'board',icon:'🛡️',label:'Teams'}];
-  if(isAdm) tabs.push({id:'admin',icon:'⚙️',label:'Admin'});
-  if(isAdm) tabs.push({id:'heroes',icon:'🦸',label:'Heroes'});
-
-  var navHtml = tabs.map(function(t){
-    return '<button class="nav-btn '+(WAR_TAB===t.id?'on':'')+'" data-tab="'+t.id+'"><span class="ic">'+t.icon+'</span>'+t.label+'</button>';
-  }).join('');
-
-  app.innerHTML=
-    buildModuleHeader('warteam','⚔️','War Team Builder','Rally Formations','warteam')+
-    '<div class="content" id="warContent"></div>'+
-    '<div class="footer">© 2026 State 2901 · All rights reserved · Designed by Otto</div>'+
-    '<div class="nav">'+navHtml+'</div>';
-
-  document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
-  document.getElementById('guideBtn').addEventListener('click',function(){ openGuideModal('warteam'); });
-  app.querySelectorAll('.nav-btn').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      WAR_TAB=btn.dataset.tab;
-      app.querySelectorAll('.nav .nav-btn').forEach(function(b){ b.classList.toggle('on',b.dataset.tab===WAR_TAB); });
-      renderWarContent();
-    });
-  });
-
-  var warEl = document.getElementById('warContent');
-  function renderWarContent(){
-    if(WAR_TAB==='board') renderWarBoard(warEl, isAdm);
-    if(WAR_TAB==='admin' && isAdm) renderWarAdmin(warEl, isAdm);
-    if(WAR_TAB==='heroes' && isAdm) renderWarHeroesAdmin(warEl);
-  }
-  renderWarContent();
-}
-
 // ── RALLY TIMER ──────────────────────────────────────────────
 // Rally-sync calculator, gated to rally admins.
 // delay = maxMarch - playerMarch ; remaining = duration - delay
@@ -7926,1517 +7097,6 @@ function rtPromptName(cb){
   document.getElementById('rtPromptOk').addEventListener('click',function(){ var v=inp.value.trim(); close(); cb(v); });
   inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var v=inp.value.trim(); close(); cb(v); } });
 }
-
-// ── BEAR TRAP ────────────────────────────────────────────────
-// Our alliance's Bear Hunt waves for the two traps. Every player row sits in
-// one wave of BT1 or BT2, or on the Bench (bt/wave null). Names are unique, so
-// a player is never in two places. Shared by every bear admin.
-
-function btKey(name){ return String(name||'').trim().toLowerCase(); }
-function btSort(list){
-  return list.sort(function(a,b){ return (a.pos-b.pos)||String(a.created_at).localeCompare(String(b.created_at)); });
-}
-function btWavePlayers(bt,w){
-  return btSort(BT_PLAYERS.filter(function(p){ return p.bt===bt&&p.wave===w; }));
-}
-function btBench(){ return btSort(BT_PLAYERS.filter(function(p){ return p.bt==null; })); }
-function btFind(name){
-  var k=btKey(name);
-  return BT_PLAYERS.find(function(p){ return btKey(p.name)===k; })||null;
-}
-function btWhere(p){ return p.bt?'BT'+p.bt+' Wave '+p.wave:'the Bench'; }
-function btNextPos(bt,w){
-  var list=w?btWavePlayers(bt,w):btBench();
-  return list.length?list[list.length-1].pos+1:1;
-}
-// "A - B -C, D" -> names. A dash only splits when it touches a space, so
-// names like "Seo-yoon" stay whole.
-function btSplitNames(str){
-  return String(str||'').split(/\s+-\s*|\s*-\s+|,|\r?\n/).map(function(s){ return s.trim().slice(0,40); }).filter(Boolean);
-}
-function btBuildText(bt){
-  var c=BT_CONFIG[bt]; if(!c) return '';
-  var out='BT'+bt+' SETUP: '+c.time_utc+' UTC / '+c.delay_min+' min delay per wave';
-  for(var w=1;w<=c.waves;w++){
-    out+=(w===1?'\n':'\n\n')+'📌Wave'+w+': '+btWavePlayers(bt,w).map(function(p){ return p.name.trim(); }).join(' - ');
-  }
-  var jm=(c.join_max||'').trim(), hz=(c.heroes||'').trim();
-  if(jm||hz) out+='\n\n'+(jm?'Join max '+jm:'')+(jm&&hz?'-':'')+(hz?'Join '+hz:'');
-  return out;
-}
-// Reads an announcement written in the format above.
-function btParseAnnouncement(txt){
-  var res={waves:{},maxWave:0,time:null,delay:null,joinMax:null,heroes:null};
-  String(txt||'').split(/\r?\n/).forEach(function(line){
-    var m=line.match(/Wave\s*([1-5])\s*:(.*)$/i);
-    if(m){ var w=+m[1]; res.waves[w]=btSplitNames(m[2]); if(w>res.maxWave) res.maxWave=w; return; }
-    var t=line.match(/\b(\d{1,2}):(\d{2})\s*UTC/i);
-    if(t) res.time=t[1].padStart(2,'0')+':'+t[2];
-    var d=line.match(/(\d+)\s*min/i);
-    if(d&&/delay/i.test(line)) res.delay=Math.min(60,+d[1]);
-    var j=line.match(/Join\s+max\s+(.+?)\s*-\s*Join\s+(.+)$/i);
-    if(j){ res.joinMax=j[1].trim(); res.heroes=j[2].trim(); }
-  });
-  return res;
-}
-
-async function btLoad(){
-  BT_LOADED=true;
-  var r=await Promise.all([
-    sb.from('bear_trap_config').select('*').order('bt'),
-    sb.from('bear_trap_players').select('*').order('pos')
-  ]);
-  var err=r[0].error||r[1].error;
-  if(err){ BT_ERR=err.message; }
-  else{
-    BT_ERR=null;
-    r[0].data.forEach(function(c){ BT_CONFIG[c.bt]=c; });
-    BT_PLAYERS=r[1].data;
-  }
-  renderBearTrapContent();
-}
-async function btSaveConfig(bt,patch){
-  var c=BT_CONFIG[bt];
-  Object.assign(c,patch);
-  var r=await sb.from('bear_trap_config').update(Object.assign({},patch,{updated_by:SESSION.name,updated_at:new Date().toISOString()})).eq('bt',bt);
-  if(r.error){ toast('Error: '+r.error.message); btLoad(); return false; }
-  return true;
-}
-async function btMove(p,bt,w){
-  var patch={bt:w?bt:null,wave:w||null,pos:btNextPos(bt,w)};
-  var r=await sb.from('bear_trap_players').update(patch).eq('id',p.id);
-  if(r.error){ toast('Error: '+r.error.message); btLoad(); return false; }
-  Object.assign(p,patch);
-  return true;
-}
-// w = 0 adds to the Bench. Benched names typed into a wave move there;
-// names already in a wave are left alone and reported.
-async function btAddNames(bt,w,str){
-  var names=btSplitNames(str); if(!names.length) return;
-  var seen={}, rows=[], fromBench=[], skipped=[], pos=btNextPos(bt,w);
-  names.forEach(function(n){
-    var k=btKey(n); if(seen[k]) return; seen[k]=1;
-    var ex=btFind(n);
-    if(ex){ if(ex.bt==null&&w) fromBench.push(ex); else skipped.push(ex); return; }
-    rows.push({name:n,bt:w?bt:null,wave:w||null,pos:pos++});
-  });
-  if(rows.length){
-    var r=await sb.from('bear_trap_players').insert(rows).select();
-    if(r.error){ toast('Error: '+r.error.message); btLoad(); return; }
-    BT_PLAYERS=BT_PLAYERS.concat(r.data);
-  }
-  for(var i=0;i<fromBench.length;i++){ if(!await btMove(fromBench[i],bt,w)) return; }
-  var added=rows.length+fromBench.length;
-  if(skipped.length) toast((added?'Added '+added+'. ':'')+skipped.map(function(p){ return p.name+' is already in '+btWhere(p); }).join(' · '));
-  else toast('✅ Added '+added);
-  renderBearTrapContent();
-  var inp=document.querySelector('.bt-add-inp[data-w="'+w+'"]'); if(inp) inp.focus();
-}
-
-function renderBearTrapApp(app){
-  if(!isBearAdmin(SESSION.name)){ MODULE=null; render(); return; }
-  app.innerHTML=
-    buildModuleHeader('beartrap','🐻','Bear Trap','Hunt waves · BT1 & BT2','beartrap')+
-    '<div class="content" id="btContent"></div>'+
-    '<div class="footer">© 2026 State 2901 · All rights reserved · Designed by Otto</div>';
-  document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
-  document.getElementById('guideBtn').addEventListener('click',function(){ openGuideModal('beartrap'); });
-  renderBearTrapContent();
-  if(!BT_LOADED) btLoad(); // fresh lists on every open from Home — other admins may have edited
-}
-
-function btUpdateResult(){
-  var el=document.getElementById('btResult');
-  if(el) el.textContent=btBuildText(BT_TAB);
-}
-function btCopy(txt){
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(function(){ toast('✅ Copied!'); },function(){ toast('Copy failed'); });
-  } else { toast('Copy not supported'); }
-}
-function btWaveHtml(title,w,list,emptyText){
-  return '<div class="panel bt-wave">'+
-    '<div class="bt-wave-hd"><span class="bt-wave-t">'+title+'</span><span class="bt-wave-n">'+list.length+' player'+(list.length===1?'':'s')+'</span></div>'+
-    '<div class="bt-chips">'+(list.length?list.map(function(p){
-      return '<button class="bt-chip" data-id="'+p.id+'">'+escHtml(p.name)+'</button>';
-    }).join(''):'<span class="bt-empty">'+emptyText+'</span>')+'</div>'+
-    '<div class="bt-add">'+
-      '<input class="inp bt-add-inp" data-w="'+w+'" placeholder="Add names, split with - or ," autocomplete="off" enterkeyhint="done">'+
-      '<button class="btn btn-g btn-sm bt-add-btn" data-w="'+w+'">Add</button>'+
-    '</div>'+
-  '</div>';
-}
-
-function renderBearTrapContent(){
-  var el=document.getElementById('btContent'); if(!el) return;
-  if(BT_ERR){ el.innerHTML='<div class="empty"><div class="empty-icon">⚠️</div><p>Could not load Bear Trap.<br>'+escHtml(BT_ERR)+'</p></div>'; return; }
-  if(!BT_CONFIG[1]||!BT_CONFIG[2]){ el.innerHTML='<div class="empty"><p>Loading…</p></div>'; return; }
-  var bt=BT_TAB, c=BT_CONFIG[bt], bench=btBench();
-  var waves='';
-  for(var w=1;w<=c.waves;w++) waves+=btWaveHtml('📌 Wave '+w,w,btWavePlayers(bt,w),'No players yet');
-  var tabs=[1,2].map(function(b){
-    var on=b===bt, n=BT_PLAYERS.filter(function(p){ return p.bt===b; }).length;
-    return '<button class="tog bt-tab'+(on?' on':'')+'" data-bt="'+b+'" style="flex:1;border-color:'+(on?'rgba(127,176,201,.6)':'var(--b2)')+';background:'+(on?'rgba(127,176,201,.12)':'transparent')+';color:var(--t);">'+
-      'BT'+b+' <span style="color:var(--t3);font-weight:600;">· '+escHtml(BT_CONFIG[b].time_utc)+' UTC · '+n+'</span></button>';
-  }).join('');
-  var waveBtns=[1,2,3,4,5].map(function(n){
-    var on=c.waves===n;
-    return '<button class="tog bt-waves" data-n="'+n+'" style="flex:1;padding:10px 0;border-color:'+(on?'rgba(127,176,201,.6)':'var(--b2)')+';background:'+(on?'rgba(127,176,201,.12)':'transparent')+';color:var(--t);">'+n+'</button>';
-  }).join('');
-
-  el.innerHTML=
-    '<div style="display:flex;gap:8px;margin-bottom:14px;">'+tabs+'</div>'+
-    '<div class="bt-cols"><div>'+
-      waves+
-      btWaveHtml('🪑 Bench',0,bench,'Nobody on the Bench. New players can wait here until you place them.')+
-    '</div><div>'+
-      '<div class="field">'+
-        '<label class="lbl">BT'+bt+' announcement</label>'+
-        '<pre id="btResult" class="card" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.6;color:var(--t);white-space:pre-wrap;word-break:break-word;margin:0;"></pre>'+
-        '<div style="display:flex;gap:8px;margin-top:8px;">'+
-          '<button class="btn btn-p" id="btCopy" style="flex:1;">📋 Copy BT'+bt+'</button>'+
-          '<button class="btn btn-g" id="btCopyAll" style="flex:1;">Copy BT1 + BT2</button>'+
-        '</div>'+
-      '</div>'+
-      '<div class="field">'+
-        '<label class="lbl">BT'+bt+' setup</label>'+
-        '<div class="panel">'+
-          '<div style="display:flex;gap:8px;margin-bottom:12px;">'+
-            '<div style="flex:1;"><label class="lbl" for="btTime">Time (UTC)</label><input class="inp" id="btTime" value="'+escHtml(c.time_utc)+'" placeholder="20:00" maxlength="5" inputmode="numeric" autocomplete="off"></div>'+
-            '<div style="flex:1;"><label class="lbl" for="btDelay">Wave delay (min)</label><input class="inp" id="btDelay" type="number" min="0" max="60" value="'+c.delay_min+'" inputmode="numeric"></div>'+
-          '</div>'+
-          '<label class="lbl">Waves</label>'+
-          '<div style="display:flex;gap:6px;margin-bottom:12px;">'+waveBtns+'</div>'+
-          '<label class="lbl" for="btJoinMax">Join max</label>'+
-          '<input class="inp" id="btJoinMax" value="'+escHtml(c.join_max)+'" placeholder="110k" maxlength="20" autocomplete="off" style="margin-bottom:12px;">'+
-          '<label class="lbl" for="btHeroes">Join with heroes</label>'+
-          '<input class="inp" id="btHeroes" value="'+escHtml(c.heroes)+'" placeholder="Jessie, Jasser, Seo-yoon…" maxlength="200" autocomplete="off">'+
-        '</div>'+
-      '</div>'+
-      '<button class="btn btn-g" id="btImport">Paste BT'+bt+' announcement</button>'+
-    '</div></div>';
-
-  btUpdateResult();
-
-  el.querySelectorAll('.bt-tab').forEach(function(b){
-    b.addEventListener('click',function(){ BT_TAB=+b.dataset.bt; renderBearTrapContent(); });
-  });
-  el.querySelectorAll('.bt-chip').forEach(function(b){
-    b.addEventListener('click',function(){
-      var p=BT_PLAYERS.find(function(x){ return String(x.id)===b.dataset.id; });
-      if(p) btOpenPlayerSheet(p);
-    });
-  });
-  el.querySelectorAll('.bt-add-inp').forEach(function(inp){
-    inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); btAddNames(bt,+inp.dataset.w,inp.value); } });
-  });
-  el.querySelectorAll('.bt-add-btn').forEach(function(b){
-    b.addEventListener('click',function(){
-      var inp=el.querySelector('.bt-add-inp[data-w="'+b.dataset.w+'"]');
-      btAddNames(bt,+b.dataset.w,inp.value);
-    });
-  });
-  document.getElementById('btCopy').addEventListener('click',function(){ btCopy(btBuildText(bt)); });
-  document.getElementById('btCopyAll').addEventListener('click',function(){ btCopy(btBuildText(1)+'\n\n'+btBuildText(2)); });
-
-  // Setup: preview follows each keystroke, the save happens when the field is left.
-  var time=document.getElementById('btTime');
-  time.addEventListener('change',function(){
-    var m=time.value.trim().match(/^([01]?\d|2[0-3])[:.]?([0-5]\d)$/);
-    if(!m){ toast('Time must look like 20:00'); time.value=c.time_utc; return; }
-    var v=m[1].padStart(2,'0')+':'+m[2];
-    time.value=v;
-    btSaveConfig(bt,{time_utc:v}).then(function(ok){ if(ok) renderBearTrapContent(); });
-  });
-  var delay=document.getElementById('btDelay');
-  delay.addEventListener('input',function(){
-    var v=parseInt(delay.value,10);
-    if(v>=0&&v<=60){ c.delay_min=v; btUpdateResult(); }
-  });
-  delay.addEventListener('change',function(){
-    var v=parseInt(delay.value,10);
-    if(!(v>=0&&v<=60)){ toast('Delay must be 0 to 60 minutes'); delay.value=c.delay_min; return; }
-    btSaveConfig(bt,{delay_min:v});
-  });
-  [['btJoinMax','join_max'],['btHeroes','heroes']].forEach(function(f){
-    var inp=document.getElementById(f[0]);
-    inp.addEventListener('input',function(){ c[f[1]]=inp.value; btUpdateResult(); });
-    inp.addEventListener('change',function(){ var patch={}; patch[f[1]]=inp.value.trim(); btSaveConfig(bt,patch); });
-  });
-  el.querySelectorAll('.bt-waves').forEach(function(b){
-    b.addEventListener('click',async function(){
-      var n=+b.dataset.n; if(n===c.waves) return;
-      var cut=BT_PLAYERS.filter(function(p){ return p.bt===bt&&p.wave>n; });
-      if(cut.length&&!await confirmDanger(cut.length+' player'+(cut.length===1?'':'s')+' in BT'+bt+' wave'+(c.waves-n>1?'s ':' ')+(n+1)+(c.waves-n>1?' to '+c.waves:'')+' will move to the Bench. Nobody is deleted.',{title:'Use '+n+' wave'+(n===1?'':'s'),confirmLabel:'Move to Bench',danger:false})) return;
-      if(cut.length){
-        var pos=btNextPos(bt,0);
-        var r=await sb.from('bear_trap_players').update({bt:null,wave:null,pos:pos}).eq('bt',bt).gt('wave',n);
-        if(r.error){ toast('Error: '+r.error.message); btLoad(); return; }
-        cut.forEach(function(p){ p.bt=null; p.wave=null; p.pos=pos; });
-      }
-      if(await btSaveConfig(bt,{waves:n})) renderBearTrapContent();
-    });
-  });
-  document.getElementById('btImport').addEventListener('click',function(){ btOpenImport(bt); });
-}
-
-function btOpenPlayerSheet(p){
-  var rows=[1,2].map(function(b){
-    var c=BT_CONFIG[b], btns='';
-    for(var w=1;w<=c.waves;w++){
-      var here=p.bt===b&&p.wave===w;
-      btns+='<button class="tog bt-mv" data-bt="'+b+'" data-w="'+w+'"'+(here?' disabled':'')+' style="border-color:'+(here?'rgba(127,176,201,.6)':'var(--b2)')+';background:'+(here?'rgba(127,176,201,.12)':'transparent')+';color:var(--t);">W'+w+'</button>';
-    }
-    return '<div style="font-size:12px;font-weight:800;color:var(--t2);margin:10px 0 6px;">BT'+b+' · '+escHtml(c.time_utc)+' UTC</div>'+
-      '<div class="bt-move-grid">'+btns+'</div>';
-  }).join('');
-  var m=openModal({
-    title:escHtml(p.name),
-    size:'sm',
-    bodyHtml:
-      '<div style="font-size:12px;color:var(--t2);">Now in '+btWhere(p)+'. Move to:</div>'+
-      rows+
-      (p.bt!=null?'<button class="btn btn-g bt-mv" data-bt="0" data-w="0" style="margin-top:12px;">🪑 Move to Bench</button>':'')+
-      '<label class="lbl" for="btRenameInp" style="margin-top:16px;">Fix spelling</label>'+
-      '<div style="display:flex;gap:8px;">'+
-        '<input class="inp" id="btRenameInp" value="'+escHtml(p.name)+'" maxlength="40" autocomplete="off">'+
-        '<button class="btn btn-g btn-sm" id="btRenameOk">Save</button>'+
-      '</div>'+
-      '<button class="btn btn-d" id="btRemove" style="margin-top:16px;">Remove from the list</button>'
-  });
-  m.body.querySelectorAll('.bt-mv').forEach(function(b){
-    b.addEventListener('click',async function(){
-      var bt=+b.dataset.bt, w=+b.dataset.w;
-      m.close();
-      if(await btMove(p,bt||p.bt||1,w)){ toast(p.name+' → '+btWhere(p)); renderBearTrapContent(); }
-    });
-  });
-  var ren=m.body.querySelector('#btRenameInp');
-  async function rename(){
-    var v=ren.value.trim().slice(0,40);
-    if(!v||v===p.name){ m.close(); return; }
-    var ex=btFind(v);
-    if(ex&&ex!==p){ toast(ex.name+' is already in '+btWhere(ex)); return; }
-    var r=await sb.from('bear_trap_players').update({name:v}).eq('id',p.id);
-    if(r.error){ toast('Error: '+r.error.message); return; }
-    p.name=v; m.close(); renderBearTrapContent(); toast('✅ Saved');
-  }
-  m.body.querySelector('#btRenameOk').addEventListener('click',rename);
-  ren.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); rename(); } });
-  m.body.querySelector('#btRemove').addEventListener('click',async function(){
-    var r=await sb.from('bear_trap_players').delete().eq('id',p.id);
-    if(r.error){ toast('Error: '+r.error.message); return; }
-    BT_PLAYERS=BT_PLAYERS.filter(function(x){ return x!==p; });
-    m.close(); renderBearTrapContent(); toast(p.name+' removed');
-  });
-}
-
-function btOpenImport(bt){
-  var m=openModal({
-    title:'Paste BT'+bt+' announcement',
-    bodyHtml:
-      '<div style="font-size:12px;color:var(--t2);line-height:1.6;margin-bottom:10px;">Paste the whole announcement. The 📌Wave lines fill the waves, and the time, delay, join max and heroes are read too. Players now in BT'+bt+' who are not in the text go to the Bench. Nobody is deleted.</div>'+
-      '<textarea class="inp" id="btImportTxt" rows="9" style="resize:vertical;font-size:13px;"></textarea>',
-    actions:[
-      {label:'Cancel',kind:'ghost'},
-      {label:'Import',onClick:function(close){ btRunImport(bt,document.getElementById('btImportTxt').value,close); }}
-    ]
-  });
-  return m;
-}
-async function btRunImport(bt,txt,close){
-  var res=btParseAnnouncement(txt);
-  if(!res.maxWave){ toast('No 📌Wave lines found'); return; }
-  var seen={}, keep=[], create=[], moveOther=0;
-  for(var w=1;w<=res.maxWave;w++){
-    var pos=1;
-    (res.waves[w]||[]).forEach(function(n){
-      var k=btKey(n); if(seen[k]) return; seen[k]=1;
-      var ex=btFind(n);
-      if(ex){ if(ex.bt&&ex.bt!==bt) moveOther++; keep.push({id:ex.id,name:ex.name,bt:bt,wave:w,pos:pos++}); }
-      else create.push({name:n,bt:bt,wave:w,pos:pos++});
-    });
-  }
-  var keepIds={}; keep.forEach(function(x){ keepIds[x.id]=1; });
-  var toBench=BT_PLAYERS.filter(function(p){ return p.bt===bt&&!keepIds[p.id]; });
-  var other=bt===1?2:1;
-  var msg=(create.length+keep.length)+' players go into '+res.maxWave+' wave'+(res.maxWave===1?'':'s')+' of BT'+bt+'.'+
-    (create.length?'\n• '+create.length+' new':'')+
-    (moveOther?'\n• '+moveOther+' move over from BT'+other:'')+
-    (toBench.length?'\n• '+toBench.length+' now in BT'+bt+' go to the Bench':'');
-  if(!await confirmDanger(msg,{title:'Import BT'+bt,confirmLabel:'Import',danger:false})) return;
-  close();
-  var r;
-  if(toBench.length){
-    var bpos=btNextPos(bt,0);
-    r=await sb.from('bear_trap_players').update({bt:null,wave:null,pos:bpos}).in('id',toBench.map(function(p){ return p.id; }));
-    if(r.error){ toast('Error: '+r.error.message); btLoad(); return; }
-  }
-  if(keep.length){
-    r=await sb.from('bear_trap_players').upsert(keep,{onConflict:'id'});
-    if(r.error){ toast('Error: '+r.error.message); btLoad(); return; }
-  }
-  if(create.length){
-    r=await sb.from('bear_trap_players').insert(create);
-    if(r.error){ toast('Error: '+r.error.message); btLoad(); return; }
-  }
-  var patch={waves:res.maxWave};
-  if(res.time) patch.time_utc=res.time;
-  if(res.delay!=null) patch.delay_min=res.delay;
-  if(res.joinMax!=null) patch.join_max=res.joinMax;
-  if(res.heroes!=null) patch.heroes=res.heroes;
-  await btSaveConfig(bt,patch);
-  BT_TAB=bt;
-  await btLoad();
-  toast('✅ BT'+bt+' imported');
-}
-
-// ── SVS PREP RECORDS ─────────────────────────────────────────
-// Monthly log of the top alliances and players by total points in the SvS
-// preparation phase. Super admin + svslog_viewer read it, only the super admin
-// writes. Each record keeps its two ranked lists as JSON inside the row.
-
-// "12,540,300" / "12.540.300" -> 12540300, "12.5M" / "12,5m" -> 12500000,
-// "850K" -> 850000. Returns null when it is not a number.
-function sprParseScore(s){
-  s=String(s==null?'':s).trim().toLowerCase().replace(/\s+/g,'');
-  if(!s) return null;
-  var m=s.match(/^([\d.,]+)([kmb])?$/);
-  if(!m) return null;
-  var num;
-  if(m[2]){
-    if((m[1].match(/[.,]/g)||[]).length>1) return null;
-    num=parseFloat(m[1].replace(',','.'))*{k:1e3,m:1e6,b:1e9}[m[2]];
-  } else {
-    num=parseFloat(m[1].replace(/[.,]/g,''));
-  }
-  if(!isFinite(num)||num<0) return null;
-  return Math.round(num);
-}
-function sprFmtFull(n){ return Number(n||0).toLocaleString('en-US'); }
-function sprFmtShort(n){
-  n=Number(n||0);
-  function t(x){ return String(+x.toFixed(x<10?2:1)); }
-  if(n>=1e9) return t(n/1e9)+'B';
-  if(n>=1e6) return t(n/1e6)+'M';
-  if(n>=1e3) return t(n/1e3)+'K';
-  return String(n);
-}
-function sprFind(id){ return SPR_RECORDS.find(function(r){ return String(r.id)===String(id); })||null; }
-function sprSortRecords(){
-  SPR_RECORDS.sort(function(a,b){ return String(b.prep_date).localeCompare(String(a.prep_date))||String(b.created_at).localeCompare(String(a.created_at)); });
-}
-function sprResultChip(res){
-  if(res!=='won'&&res!=='lost') return '';
-  var won=res==='won';
-  return '<span class="spr-res '+(won?'won':'lost')+'">'+(won?'WON':'LOST')+'</span>';
-}
-function sprVs(r){ return r.opponent_state?'vs #'+r.opponent_state:''; }
-// Lowercased name match used by search.
-function sprMatches(r,q){
-  if(!q) return true;
-  function hit(x){ return String(x||'').toLowerCase().indexOf(q)>=0; }
-  return (r.alliances||[]).some(function(a){ return hit(a.name); })||
-    (r.players||[]).some(function(p){ return hit(p.name)||hit(p.alliance); })||
-    hit(r.opponent_state);
-}
-
-// ── Screenshots ──
-function sprShots(r){ return Array.isArray(r&&r.shots)?r.shots:[]; }
-function sprUuid(){
-  if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
-  var b=new Uint8Array(16); crypto.getRandomValues(b); b[6]=(b[6]&15)|64; b[8]=(b[8]&63)|128;
-  var h=Array.from(b,function(x){ return (x<16?'0':'')+x.toString(16); }).join('');
-  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
-}
-// Long side 2560 px, WebP (JPEG where WebP encoding is missing). Redrawing
-// drops the EXIF data. One retry at lower quality when it would pass 5 MB.
-function sprEncode(bmp,quality){
-  var scale=Math.min(1,2560/Math.max(bmp.width,bmp.height));
-  var w=Math.max(1,Math.round(bmp.width*scale)), h=Math.max(1,Math.round(bmp.height*scale));
-  var c=document.createElement('canvas'); c.width=w; c.height=h;
-  c.getContext('2d').drawImage(bmp,0,0,w,h);
-  function blob(type){ return new Promise(function(ok){ c.toBlob(ok,type,quality); }); }
-  return blob('image/webp').then(function(b){
-    if(b&&b.type==='image/webp') return {blob:b,w:w,h:h,ext:'webp',type:'image/webp'};
-    return blob('image/jpeg').then(function(j){
-      if(!j) throw new Error('encode failed');
-      return {blob:j,w:w,h:h,ext:'jpg',type:'image/jpeg'};
-    });
-  });
-}
-async function sprShrink(file){
-  var bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
-  try{
-    var f=await sprEncode(bmp,0.82);
-    if(f.blob.size>5*1024*1024) f=await sprEncode(bmp,0.7);
-    if(f.blob.size>5*1024*1024) throw new Error('too big');
-    return f;
-  } finally { if(bmp.close) bmp.close(); }
-}
-function sprUrl(path){ var u=SPR_URLS[path]; return u&&u.exp>Date.now()?u.url:null; }
-// Signs the paths that have no fresh link yet, then calls done().
-async function sprSign(paths,done){
-  var need=paths.filter(function(p){ return !sprUrl(p); });
-  if(!need.length){ if(done) done(); return; }
-  try{
-    var r=await sb.storage.from(SPR_BUCKET).createSignedUrls(need,3600);
-    (r&&r.data||[]).forEach(function(x){
-      if(x&&x.signedUrl&&!x.error) SPR_URLS[x.path]={url:x.signedUrl,exp:Date.now()+50*60*1000};
-    });
-  }catch(e){ console.warn('svslog sign',e); }
-  if(done) done();
-}
-function sprRemoveFiles(paths){
-  if(!paths.length) return Promise.resolve();
-  return Promise.resolve().then(function(){ return sb.storage.from(SPR_BUCKET).remove(paths); })
-    .then(function(r){ if(r&&r.error) console.warn('svslog remove',r.error); })
-    .catch(function(e){ console.warn('svslog remove',e); });
-}
-// Tile markup. s = {path} saved or {preview} picked in the form.
-function sprShotTile(s,i,opts){
-  opts=opts||{};
-  var src=s.preview||sprUrl(s.path);
-  return '<div class="spr-shot-wrap" style="position:relative;">'+
-    '<button type="button" class="spr-shot" data-i="'+i+'" aria-label="Screenshot '+(i+1)+'">'+
-      (src?'<img src="'+escHtml(src)+'" alt="" decoding="async">':'<span class="spr-shot-wait">Loading…</span>')+
-      (s.preview?'<span class="spr-shot-new">NEW</span>':'')+
-    '</button>'+
-    (opts.removable?'<button type="button" class="spr-shot-rm" data-i="'+i+'" aria-label="Remove screenshot '+(i+1)+'">✕</button>':'')+
-  '</div>';
-}
-// Full screen viewer. Phone back closes it: opening adds a history entry,
-// back pops it; closing another way takes that entry back.
-function sprOpenViewer(srcs,start){
-  if(!srcs.length) return;
-  var at=Math.max(0,Math.min(start||0,srcs.length-1)), closed=false;
-  var prevFocus=document.activeElement, prevOverflow=document.body.style.overflow;
-  var ov=document.createElement('div');
-  ov.className='spr-viewer'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','Screenshot');
-  ov.innerHTML='<div class="spr-viewer-bar"><span class="spr-viewer-n"></span><button type="button" class="spr-viewer-x" aria-label="Close">✕</button></div>'+
-    '<div class="spr-viewer-stage"><img alt="">'+
-    (srcs.length>1?'<button type="button" class="spr-viewer-nav prev" aria-label="Previous">‹</button><button type="button" class="spr-viewer-nav next" aria-label="Next">›</button>':'')+
-    '</div>';
-  document.body.appendChild(ov);
-  document.body.style.overflow='hidden';
-  var img=ov.querySelector('img'), n=ov.querySelector('.spr-viewer-n');
-  function show(){ img.src=srcs[at]; n.textContent=srcs.length>1?(at+1)+' / '+srcs.length:''; }
-  function step(d){ at=(at+d+srcs.length)%srcs.length; show(); }
-  function close(fromBack){
-    if(closed) return; closed=true;
-    window.removeEventListener('popstate',onPop);
-    document.removeEventListener('keydown',onKey,true);
-    ov.remove(); document.body.style.overflow=prevOverflow;
-    if(prevFocus&&prevFocus.focus){ try{ prevFocus.focus(); }catch(e){} }
-    if(!fromBack&&history.state&&history.state.sprViewer) history.back();
-  }
-  function onPop(){ close(true); }
-  // Capture phase + stop, so an open form under the viewer does not also react.
-  function onKey(e){
-    if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); }
-    else if(e.key==='ArrowLeft'&&srcs.length>1){ e.preventDefault(); e.stopPropagation(); step(-1); }
-    else if(e.key==='ArrowRight'&&srcs.length>1){ e.preventDefault(); e.stopPropagation(); step(1); }
-    else if(e.key==='Tab'){ e.preventDefault(); e.stopPropagation(); }
-  }
-  try{ history.pushState({sprViewer:1},''); }catch(e){}
-  window.addEventListener('popstate',onPop);
-  document.addEventListener('keydown',onKey,true);
-  ov.querySelector('.spr-viewer-x').addEventListener('click',function(){ close(); });
-  var pv=ov.querySelector('.prev'), nx=ov.querySelector('.next');
-  if(pv) pv.addEventListener('click',function(){ step(-1); });
-  if(nx) nx.addEventListener('click',function(){ step(1); });
-  ov.querySelector('.spr-viewer-stage').addEventListener('click',function(e){ if(e.target===e.currentTarget) close(); });
-  var sx=null, sy=null;
-  ov.addEventListener('touchstart',function(e){ if(e.touches.length===1){ sx=e.touches[0].clientX; sy=e.touches[0].clientY; } else sx=null; },{passive:true});
-  ov.addEventListener('touchend',function(e){
-    if(sx==null||srcs.length<2) return;
-    var t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy; sx=null;
-    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5) step(dx<0?1:-1);
-  });
-  show();
-  setTimeout(function(){ ov.querySelector('.spr-viewer-x').focus(); },0);
-  return {close:close};
-}
-
-async function sprLoad(){
-  SPR_LOADED=true;
-  var r=await sb.from('svs_prep_records').select('*').order('prep_date',{ascending:false});
-  if(r.error){ SPR_ERR=r.error.message; }
-  else { SPR_ERR=null; SPR_RECORDS=r.data||[]; sprSortRecords(); }
-  if(SPR_SEL&&!sprFind(SPR_SEL)) SPR_SEL=null;
-  if(MODULE==='svslog') render();
-}
-
-function renderSvsLogApp(app){
-  if(!isSvsLogViewer(SESSION.name)){ MODULE=null; render(); return; }
-  var rec=SPR_SEL?sprFind(SPR_SEL):null;
-  var sub=rec?presFmtDate(rec.prep_date)+(rec.opponent_state?' · vs #'+rec.opponent_state:''):'Top alliances & players by month';
-  app.innerHTML=
-    buildModuleHeader('svslog','🏅','SvS Prep Records',escHtml(sub),'svslog',rec?'Records':null)+
-    '<div class="content" id="sprContent"></div>'+
-    '<div class="footer">© 2026 State 2901 · All rights reserved · Designed by Otto</div>';
-  document.getElementById('backHome').addEventListener('click',function(){
-    if(SPR_SEL){ SPR_SEL=null; render(); return; }
-    MODULE=null; render();
-  });
-  document.getElementById('guideBtn').addEventListener('click',function(){ openGuideModal('svslog'); });
-  var el=document.getElementById('sprContent');
-  if(SPR_ERR){ el.innerHTML='<div class="empty"><div class="empty-icon">⚠️</div><p>Could not load SvS Prep Records.<br>'+escHtml(SPR_ERR)+'</p></div>'; }
-  else if(!SPR_LOADED){ el.innerHTML='<div class="empty"><p>Loading…</p></div>'; }
-  else if(rec) renderSprDetail(el,rec);
-  else renderSprList(el);
-  if(!SPR_LOADED) sprLoad(); // fresh on every open from Home
-}
-
-function renderSprList(el){
-  var isSup=isSuperAdmin(SESSION.name);
-  var years=[];
-  SPR_RECORDS.forEach(function(r){ var y=String(r.prep_date).slice(0,4); if(years.indexOf(y)<0) years.push(y); });
-  if(SPR_YEAR!=='all'&&years.indexOf(SPR_YEAR)<0) SPR_YEAR='all';
-  var q=SPR_Q.trim().toLowerCase();
-  var recs=SPR_RECORDS.filter(function(r){
-    return (SPR_YEAR==='all'||String(r.prep_date).slice(0,4)===SPR_YEAR)&&sprMatches(r,q);
-  });
-  var showTools=SPR_RECORDS.length>=6;
-  var html=
-    (isSup?'<button class="btn btn-p" id="sprNew" style="margin-bottom:14px;">+ New record</button>':'')+
-    (showTools?
-      '<input class="inp" id="sprSearch" type="search" placeholder="Search player, alliance or state" autocomplete="off" value="'+escHtml(SPR_Q)+'" style="margin-bottom:10px;">'+
-      (years.length>1?'<div class="seg">'+['all'].concat(years).map(function(y){
-        return '<button class="nav-btn spr-year'+(SPR_YEAR===y?' on':'')+'" data-y="'+y+'">'+(y==='all'?'All':y)+'</button>';
-      }).join('')+'</div>':''):'');
-  if(!SPR_RECORDS.length){
-    html+='<div class="empty"><div class="empty-icon">🏅</div><p>No records yet.'+(isSup?'<br>Add the first SvS prep with <strong>+ New record</strong>.':'')+'</p></div>';
-  } else if(!recs.length){
-    html+='<div class="empty"><p>Nothing matches.</p></div>';
-  } else {
-    html+='<div class="glabel-row"><span class="glabel">Records<span class="glabel-n">'+recs.length+'</span></span></div>'+
-      '<div class="group">'+recs.map(function(r){
-        var a=(r.alliances||[])[0], p=(r.players||[])[0];
-        var top=[];
-        if(a) top.push(presChip(a.name)+' <span class="spr-prev-score">'+sprFmtShort(a.score)+'</span>');
-        if(p) top.push('<span class="spr-prev-name">'+escHtml(p.name)+'</span> <span class="spr-prev-score">'+sprFmtShort(p.score)+'</span>');
-        return '<button class="row spr-open" data-id="'+r.id+'">'+
-          '<span class="row-text">'+
-            '<span class="spr-row-hd"><span class="row-title">'+presFmtDate(r.prep_date)+'</span>'+sprResultChip(r.result)+'</span>'+
-            '<span class="row-sub">'+(sprVs(r)?escHtml(sprVs(r))+' · ':'')+(r.alliances||[]).length+' alliances · '+(r.players||[]).length+' players'+
-              (sprShots(r).length?' · <span aria-label="'+sprShots(r).length+' screenshots">📷 '+sprShots(r).length+'</span>':'')+'</span>'+
-            (top.length?'<span class="spr-prev">'+top.join('<span class="spr-dot">·</span>')+'</span>':'')+
-          '</span>'+
-          '<span class="row-chev">'+icon('chevR')+'</span>'+
-        '</button>';
-      }).join('')+'</div>';
-  }
-  el.innerHTML=html;
-
-  var nb=document.getElementById('sprNew'); if(nb) nb.addEventListener('click',function(){ openSprForm(null); });
-  var si=document.getElementById('sprSearch');
-  if(si) si.addEventListener('input',function(){
-    SPR_Q=si.value; var pos=si.selectionStart;
-    renderSprList(el);
-    var n=document.getElementById('sprSearch'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} }
-  });
-  el.querySelectorAll('.spr-year').forEach(function(b){
-    b.addEventListener('click',function(){ SPR_YEAR=b.dataset.y; renderSprList(el); });
-  });
-  el.querySelectorAll('.spr-open').forEach(function(b){
-    b.addEventListener('click',function(){ SPR_SEL=b.dataset.id; render(); });
-  });
-}
-
-function sprRankList(title,rows,isPlayer){
-  var q=SPR_Q.trim().toLowerCase();
-  return '<div>'+
-    '<div class="glabel-row"><span class="glabel">'+title+'<span class="glabel-n">'+rows.length+'</span></span></div>'+
-    (rows.length?'<div class="group">'+rows.map(function(x,i){
-      var hit=q&&(String(x.name).toLowerCase().indexOf(q)>=0||(isPlayer&&String(x.alliance||'').toLowerCase().indexOf(q)>=0));
-      return '<div class="spr-rank'+(i<3?' top':'')+(hit?' hit':'')+'">'+
-        '<span class="spr-pos">'+(i+1)+'</span>'+
-        (isPlayer?
-          '<span class="spr-name">'+escHtml(x.name)+'</span>'+(x.alliance?presChip(x.alliance):''):
-          '<span class="spr-name">'+presChip(x.name)+'</span>')+
-        '<span class="spr-score">'+sprFmtFull(x.score)+'</span>'+
-      '</div>';
-    }).join('')+'</div>':'<div class="group"><div class="spr-rank"><span class="spr-name" style="color:var(--t3);font-weight:500;">None recorded</span></div></div>')+
-  '</div>';
-}
-
-function renderSprDetail(el,r){
-  var isSup=isSuperAdmin(SESSION.name), shots=sprShots(r);
-  var meta=[presFmtDate(r.prep_date)];
-  if(r.opponent_state) meta.push('vs State #'+r.opponent_state);
-  el.innerHTML=
-    '<div class="panel spr-head">'+
-      '<div><div class="spr-head-t">SvS Prep · '+escHtml(meta.join(' · '))+'</div>'+
-      (r.updated_by?'<div class="spr-head-s">Last edited by '+escHtml(r.updated_by)+'</div>':'')+'</div>'+
-      sprResultChip(r.result)+
-    '</div>'+
-    // Screenshots first: on a phone the 34-player list would bury them.
-    (shots.length?'<div class="glabel-row"><span class="glabel">Screenshots<span class="glabel-n">'+shots.length+'</span></span></div>'+
-      '<div class="spr-shots" id="sprShots">'+shots.map(function(s,i){ return sprShotTile(s,i); }).join('')+'</div>':'')+
-    '<div class="spr-cols">'+
-      sprRankList('Top alliances',r.alliances||[],false)+
-      sprRankList('Top players',r.players||[],true)+
-    '</div>'+
-    (isSup?'<div style="display:flex;gap:8px;margin-top:18px;">'+
-      '<button class="btn btn-g" id="sprEdit" style="flex:1;">Edit</button>'+
-      '<button class="btn btn-d" id="sprDel" style="flex:1;">Delete</button>'+
-    '</div>':'');
-  if(shots.length){
-    el.querySelectorAll('#sprShots .spr-shot').forEach(function(b){
-      b.addEventListener('click',function(){
-        var srcs=shots.map(function(s){ return sprUrl(s.path); }).filter(Boolean);
-        if(!srcs.length){ toast('Screenshots are still loading'); return; }
-        var url=sprUrl(shots[+b.dataset.i].path);
-        sprOpenViewer(srcs,Math.max(0,srcs.indexOf(url)));
-      });
-    });
-    var missing=shots.some(function(s){ return !sprUrl(s.path); });
-    if(missing) sprSign(shots.map(function(s){ return s.path; }),function(){
-      if(MODULE==='svslog'&&String(SPR_SEL)===String(r.id)&&!document.querySelector('.modal-overlay')) render();
-    });
-  }
-  if(!isSup) return;
-  document.getElementById('sprEdit').addEventListener('click',function(){ openSprForm(r); });
-  document.getElementById('sprDel').addEventListener('click',async function(){
-    if(!await confirmDanger('Delete the SvS prep record of '+presFmtDate(r.prep_date)+(r.opponent_state?' (vs #'+r.opponent_state+')':'')+'?'+(sprShots(r).length?' Its '+sprShots(r).length+' screenshot'+(sprShots(r).length>1?'s are':' is')+' deleted too.':'')+' The deletion is kept in the audit log.',{title:'Delete record',confirmLabel:'Delete'})) return;
-    var res=await sb.from('svs_prep_records').delete().eq('id',r.id).select();
-    if(res.error){ toast('Error: '+res.error.message); return; }
-    if(!res.data||!res.data.length){ toast('Not deleted: permission denied'); return; }
-    sprRemoveFiles(sprShots(r).map(function(s){ return s.path; }));
-    SPR_RECORDS=SPR_RECORDS.filter(function(x){ return x.id!==r.id; });
-    SPR_SEL=null; LOGS_LOADED=false;
-    toast('🗑 Record deleted');
-    render();
-  });
-}
-
-// rec = null for a new record.
-function openSprForm(rec){
-  if(!isSuperAdmin(SESSION.name)) return;
-  rec=rec||{};
-  var result=rec.result||'';
-  // Working copies of the two lists; empty rows to type into.
-  var al=(rec.alliances||[]).map(function(x){ return {name:x.name,score:sprFmtFull(x.score)}; });
-  var pl=(rec.players||[]).map(function(x){ return {name:x.name,alliance:x.alliance||'',score:sprFmtFull(x.score)}; });
-  while(al.length<3) al.push({name:'',score:''});
-  while(pl.length<5) pl.push({name:'',alliance:'',score:''});
-  // Screenshots: saved ones {path,w,h}, picked ones {preview,f}. Files upload on Save.
-  var shots=sprShots(rec).map(function(s){ return {path:s.path,w:s.w,h:s.h}; });
-  var busy=false, savedOk=false;
-  function dropPreviews(){ shots.forEach(function(s){ if(s.preview){ try{ URL.revokeObjectURL(s.preview); }catch(e){} } }); }
-
-  var allis=getAllAlliances().slice();
-  var pnames={};
-  ALL_PLAYERS.forEach(function(p){ pnames[p.name]=1; });
-  SPR_RECORDS.forEach(function(r){
-    (r.alliances||[]).forEach(function(a){ if(allis.indexOf(a.name)<0) allis.push(a.name); });
-    (r.players||[]).forEach(function(p){ pnames[p.name]=1; if(p.alliance&&allis.indexOf(p.alliance)<0) allis.push(p.alliance); });
-  });
-  var dl='<datalist id="sprAlList">'+allis.map(function(a){ return '<option value="'+escHtml(a)+'">'; }).join('')+'</datalist>'+
-    '<datalist id="sprPlList">'+Object.keys(pnames).sort(function(a,b){ return a.localeCompare(b); }).map(function(n){ return '<option value="'+escHtml(n)+'">'; }).join('')+'</datalist>';
-
-  var m=openModal({
-    title:rec.id?'Edit record':'New record',
-    size:'lg',
-    onClose:function(){ if(!savedOk) dropPreviews(); },
-    bodyRender:function(b){
-      b.innerHTML=dl+
-        '<div class="spr-form-top">'+
-          '<div class="field"><label class="lbl" for="sprDate">Prep date</label><input class="inp" type="date" id="sprDate" value="'+escHtml(rec.prep_date||new Date().toISOString().slice(0,10))+'"></div>'+
-          '<div class="field"><label class="lbl" for="sprOpp">Opponent state</label><input class="inp" id="sprOpp" inputmode="numeric" maxlength="5" placeholder="e.g. 2874" autocomplete="off" value="'+escHtml(rec.opponent_state||'')+'"></div>'+
-        '</div>'+
-        '<div class="field"><label class="lbl">Prep result</label><div class="seg" id="sprRes">'+
-          [['won','Won'],['lost','Lost'],['','Not set']].map(function(o){
-            return '<button type="button" class="nav-btn spr-res-btn'+(result===o[0]?' on':'')+'" data-v="'+o[0]+'">'+o[1]+'</button>';
-          }).join('')+
-        '</div></div>'+
-        '<div class="lbl" style="margin-top:6px;">Top alliances</div>'+
-        '<div id="sprAlRows"></div>'+
-        '<button type="button" class="btn btn-g btn-sm" id="sprAlAdd" style="margin:2px 0 16px;">+ Add alliance</button>'+
-        '<div class="lbl">Top players</div>'+
-        '<div id="sprPlRows"></div>'+
-        '<button type="button" class="btn btn-g btn-sm" id="sprPlAdd" style="margin-top:2px;">+ Add player</button>'+
-        '<div class="lbl" style="margin-top:18px;display:flex;align-items:center;gap:8px;">Screenshots <span class="spr-shots-cnt" id="sprShotCnt"></span></div>'+
-        '<div class="spr-shots" id="sprShotRows" style="margin-bottom:8px;"></div>'+
-        '<input type="file" id="sprShotFile" accept="image/*" multiple hidden>'+
-        '<button type="button" class="btn btn-g btn-sm" id="sprShotAdd">+ Add screenshots</button>'+
-        '<div style="font-size:11px;color:var(--t3);margin-top:12px;">Points: 12,540,300 or 12.5M or 850K. Empty rows are skipped, both lists are sorted by points on save. Up to '+SPR_SHOT_MAX+' screenshots, uploaded when you save.</div>';
-
-      function drawShots(){
-        var w=b.querySelector('#sprShotRows');
-        w.innerHTML=shots.map(function(s,i){ return sprShotTile(s,i,{removable:true}); }).join('');
-        w.style.display=shots.length?'':'none';
-        b.querySelector('#sprShotCnt').textContent=shots.length+' / '+SPR_SHOT_MAX;
-        var add=b.querySelector('#sprShotAdd');
-        add.disabled=shots.length>=SPR_SHOT_MAX||busy;
-        add.textContent=busy?'Preparing…':shots.length>=SPR_SHOT_MAX?'Limit reached':'+ Add screenshots';
-        w.querySelectorAll('.spr-shot-rm').forEach(function(x){
-          x.addEventListener('click',function(){
-            if(busy) return;
-            var s=shots.splice(+x.dataset.i,1)[0];
-            if(s&&s.preview){ try{ URL.revokeObjectURL(s.preview); }catch(e){} }
-            drawShots();
-          });
-        });
-        w.querySelectorAll('.spr-shot').forEach(function(x){
-          x.addEventListener('click',function(){
-            var srcs=shots.map(function(s){ return s.preview||sprUrl(s.path); });
-            if(srcs.every(Boolean)) sprOpenViewer(srcs,+x.dataset.i);
-          });
-        });
-      }
-      var fileInp=b.querySelector('#sprShotFile');
-      b.querySelector('#sprShotAdd').addEventListener('click',function(){ fileInp.value=''; fileInp.click(); });
-      fileInp.addEventListener('change',async function(){
-        var files=Array.from(fileInp.files||[]);
-        if(!files.length) return;
-        var room=SPR_SHOT_MAX-shots.length;
-        if(files.length>room) toast('Only '+SPR_SHOT_MAX+' screenshots per record, '+(files.length-room)+' skipped');
-        files=files.slice(0,Math.max(0,room));
-        busy=true; drawShots();
-        var bad=0;
-        for(var i=0;i<files.length;i++){
-          try{ var f=await sprShrink(files[i]); shots.push({preview:URL.createObjectURL(f.blob),f:f}); }
-          catch(e){ bad++; }
-        }
-        busy=false; drawShots();
-        if(bad) toast(bad+' file'+(bad>1?'s':'')+' could not be read as a picture');
-      });
-      drawShots();
-      var signNeed=shots.filter(function(s){ return s.path&&!sprUrl(s.path); });
-      if(signNeed.length) sprSign(signNeed.map(function(s){ return s.path; }),function(){ if(b.isConnected) drawShots(); });
-
-      b.querySelectorAll('.spr-res-btn').forEach(function(x){
-        x.addEventListener('click',function(){
-          result=x.dataset.v;
-          b.querySelectorAll('.spr-res-btn').forEach(function(y){ y.classList.toggle('on',y===x); });
-        });
-      });
-      function drawAl(focusLast){
-        var w=b.querySelector('#sprAlRows');
-        w.innerHTML=al.map(function(x,i){
-          return '<div class="spr-frow al">'+
-            '<span class="spr-fpos">'+(i+1)+'</span>'+
-            '<input class="inp spr-al-name" data-i="'+i+'" list="sprAlList" placeholder="Alliance" maxlength="20" autocomplete="off" value="'+escHtml(x.name)+'" aria-label="Alliance '+(i+1)+'">'+
-            '<input class="inp spr-al-score" data-i="'+i+'" inputmode="decimal" placeholder="Points" maxlength="20" autocomplete="off" value="'+escHtml(x.score)+'" aria-label="Alliance '+(i+1)+' points">'+
-            '<button type="button" class="icon-btn danger spr-al-rm" data-i="'+i+'" aria-label="Remove row">✕</button>'+
-          '</div>';
-        }).join('');
-        w.querySelectorAll('.spr-al-name').forEach(function(inp){ inp.addEventListener('input',function(){ al[+inp.dataset.i].name=inp.value; }); });
-        w.querySelectorAll('.spr-al-score').forEach(function(inp){ inp.addEventListener('input',function(){ al[+inp.dataset.i].score=inp.value; }); });
-        w.querySelectorAll('.spr-al-rm').forEach(function(x){ x.addEventListener('click',function(){ al.splice(+x.dataset.i,1); if(!al.length) al.push({name:'',score:''}); drawAl(); }); });
-        if(focusLast){ var n=w.querySelectorAll('.spr-al-name'); n[n.length-1].focus(); }
-      }
-      function drawPl(focusLast){
-        var w=b.querySelector('#sprPlRows');
-        w.innerHTML=pl.map(function(x,i){
-          return '<div class="spr-frow pl">'+
-            '<span class="spr-fpos">'+(i+1)+'</span>'+
-            '<input class="inp spr-pl-name" data-i="'+i+'" list="sprPlList" placeholder="Player" maxlength="40" autocomplete="off" value="'+escHtml(x.name)+'" aria-label="Player '+(i+1)+'">'+
-            '<input class="inp spr-pl-al" data-i="'+i+'" list="sprAlList" placeholder="Alliance" maxlength="20" autocomplete="off" value="'+escHtml(x.alliance)+'" aria-label="Player '+(i+1)+' alliance">'+
-            '<input class="inp spr-pl-score" data-i="'+i+'" inputmode="decimal" placeholder="Points" maxlength="20" autocomplete="off" value="'+escHtml(x.score)+'" aria-label="Player '+(i+1)+' points">'+
-            '<button type="button" class="icon-btn danger spr-pl-rm" data-i="'+i+'" aria-label="Remove row">✕</button>'+
-          '</div>';
-        }).join('');
-        w.querySelectorAll('.spr-pl-name').forEach(function(inp){
-          inp.addEventListener('input',function(){ pl[+inp.dataset.i].name=inp.value; });
-          // A registered player's alliance fills in when the alliance box is still empty.
-          inp.addEventListener('change',function(){
-            var row=pl[+inp.dataset.i], p=ALL_PLAYERS.find(function(x){ return x.name===inp.value.trim(); });
-            if(p&&p.alliance&&!row.alliance){ row.alliance=p.alliance; var a=w.querySelector('.spr-pl-al[data-i="'+inp.dataset.i+'"]'); if(a) a.value=p.alliance; }
-          });
-        });
-        w.querySelectorAll('.spr-pl-al').forEach(function(inp){ inp.addEventListener('input',function(){ pl[+inp.dataset.i].alliance=inp.value; }); });
-        w.querySelectorAll('.spr-pl-score').forEach(function(inp){ inp.addEventListener('input',function(){ pl[+inp.dataset.i].score=inp.value; }); });
-        w.querySelectorAll('.spr-pl-rm').forEach(function(x){ x.addEventListener('click',function(){ pl.splice(+x.dataset.i,1); if(!pl.length) pl.push({name:'',alliance:'',score:''}); drawPl(); }); });
-        if(focusLast){ var n=w.querySelectorAll('.spr-pl-name'); n[n.length-1].focus(); }
-      }
-      drawAl(); drawPl();
-      b.querySelector('#sprAlAdd').addEventListener('click',function(){ al.push({name:'',score:''}); drawAl(true); });
-      b.querySelector('#sprPlAdd').addEventListener('click',function(){ pl.push({name:'',alliance:'',score:''}); drawPl(true); });
-    },
-    actions:[
-      {label:'Cancel',kind:'ghost'},
-      {label:'Save',kind:'primary',onClick:async function(close){
-        var date=document.getElementById('sprDate').value;
-        if(!date){ toast('Pick the prep date'); return; }
-        var oppRaw=document.getElementById('sprOpp').value.trim(), opp=null;
-        if(oppRaw){
-          if(!/^\d{1,5}$/.test(oppRaw)||+oppRaw<1){ toast('Opponent state must be a number'); return; }
-          opp=+oppRaw;
-        }
-        var bad=null;
-        function clean(list,isPlayer){
-          var out=[];
-          list.forEach(function(x,i){
-            var name=String(x.name||'').trim(), raw=String(x.score||'').trim();
-            if(!name&&!raw&&!(isPlayer&&String(x.alliance||'').trim())) return;
-            var label=(isPlayer?'Player':'Alliance')+' row '+(i+1);
-            if(!name){ bad=bad||label+' has no name'; return; }
-            var sc=sprParseScore(raw);
-            if(sc==null){ bad=bad||(raw?name+': points "'+raw+'" not understood':name+' has no points'); return; }
-            var row={name:name.slice(0,isPlayer?40:20),score:sc};
-            if(isPlayer){ var a=String(x.alliance||'').trim().slice(0,20); if(a) row.alliance=a; }
-            out.push(row);
-          });
-          return out.sort(function(a,b){ return b.score-a.score; });
-        }
-        var alliances=clean(al,false), players=clean(pl,true);
-        if(bad){ toast(bad); return; }
-        if(!alliances.length&&!players.length){ toast('Add at least one alliance or player'); return; }
-        if(busy){ toast('Screenshots are still being prepared'); return; }
-        var row={prep_date:date,opponent_state:opp,result:result||null,alliances:alliances,players:players,
-          updated_by:SESSION.name,updated_at:new Date().toISOString()};
-        // Upload picked screenshots first; the row only ever points at files that exist.
-        var saveBtn=document.querySelector('.modal-actions .btn-p');
-        function setSaving(on,label){ busy=on; if(saveBtn){ saveBtn.disabled=on; saveBtn.textContent=label||'Save'; } }
-        var oldPaths=sprShots(rec).map(function(s){ return s.path; });
-        var uploaded=[], finalShots=[], fresh=shots.filter(function(s){ return !s.path; }).length, done=0;
-        setSaving(true,fresh?'Uploading 0/'+fresh+'…':'Saving…');
-        for(var si=0;si<shots.length;si++){
-          var s=shots[si];
-          if(s.path){ finalShots.push({path:s.path,w:s.w,h:s.h}); continue; }
-          var path=sprUuid()+'.'+s.f.ext, up;
-          try{ up=await sb.storage.from(SPR_BUCKET).upload(path,s.f.blob,{contentType:s.f.type,upsert:false,cacheControl:'3600'}); }
-          catch(e){ up={error:e}; }
-          if(up&&up.error){
-            await sprRemoveFiles(uploaded);
-            setSaving(false);
-            toast('Screenshot upload failed: '+((up.error&&up.error.message)||'error')+'. Nothing was saved.');
-            return;
-          }
-          uploaded.push(path); done++;
-          finalShots.push({path:path,w:s.f.w,h:s.f.h});
-          if(saveBtn) saveBtn.textContent=done<fresh?'Uploading '+done+'/'+fresh+'…':'Saving…';
-        }
-        // Sent only when the record has or had screenshots.
-        if(finalShots.length||oldPaths.length) row.shots=finalShots;
-        var r;
-        try{
-          if(rec.id){
-            r=await sb.from('svs_prep_records').update(row).eq('id',rec.id).select();
-          } else {
-            row.created_by=SESSION.name;
-            r=await sb.from('svs_prep_records').insert([row]).select();
-          }
-        }catch(e){ r={error:e}; }
-        var failed=r.error?'Error: '+(r.error.message||'error'):(!r.data||!r.data.length)?'Not saved: permission denied':null;
-        if(failed){ await sprRemoveFiles(uploaded); setSaving(false); toast(failed); return; }
-        var keep=finalShots.map(function(x){ return x.path; });
-        sprRemoveFiles(oldPaths.filter(function(p){ return keep.indexOf(p)<0; }));
-        // The picked pictures show in the record right away from this device's copy.
-        shots.forEach(function(x,i){ if(x.preview) SPR_URLS[finalShots[i].path]={url:x.preview,exp:Date.now()+50*60*1000}; });
-        savedOk=true;
-        setSaving(false);
-        var saved=r.data[0];
-        SPR_RECORDS=SPR_RECORDS.filter(function(x){ return x.id!==saved.id; }).concat([saved]);
-        sprSortRecords();
-        SPR_SEL=saved.id; LOGS_LOADED=false;
-        close();
-        toast(rec.id?'✅ Record updated':'✅ Record saved');
-        render();
-      }}
-    ]
-  });
-  return m;
-}
-
-function warHeroName(id){
-  var h=WAR_HEROES.find(function(x){ return x.id===id; });
-  return h?h.name:'—';
-}
-
-// Options for one class-locked hero slot (see renderFormationFields).
-function warHeroOptsForClass(cls, selId){
-  var inClass=WAR_HEROES.filter(function(h){ return h.class===cls; });
-  return '<option value="">— '+cls+' Hero —</option>'+inClass.map(function(h){
-    return '<option value="'+h.id+'"'+(h.id===selId?' selected':'')+'>'+escHtml(h.name)+'</option>';
-  }).join('');
-}
-
-// Options spanning every hero regardless of class — used for a squad
-// member's single hero slot (see renderMemberHeroFields), which isn't
-// class-locked the way the leader's formation slots are.
-function warHeroOptsAll(selId){
-  return '<option value="">— Hero —</option>'+WAR_HEROES.map(function(h){
-    return '<option value="'+h.id+'"'+(h.id===selId?' selected':'')+'>'+escHtml(h.name)+'</option>';
-  }).join('');
-}
-
-function warTypeBadgeHtml(team){
-  var isAtk=team.formation_type==='Attack';
-  return '<span style="font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;flex-shrink:0;background:'+
-    (isAtk?'rgba(181,85,74,.18)':'rgba(163,179,194,.18)')+';color:'+(isAtk?'var(--red)':'var(--steel)')+';">'+
-    (isAtk?'⚔️ ATTACK':'🛡️ DEFENSE')+'</span>';
-}
-
-// Concise in-game announcement text — team formation ratio is stated once
-// (squad members follow it, so no per-member percentages are repeated).
-function buildWarTeamCopyText(team, members){
-  var lines=[(team.formation_type==='Attack'?'⚔️':'🛡️')+' '+team.team_name+' ('+team.alliance+') — '+team.formation_type.toUpperCase()];
-  lines.push('Leader: '+team.leader_name+' — '+[team.hero1,team.hero2,team.hero3].map(warHeroName).join('/')+
-    ' ('+team.infantry_pct+'/'+team.lancer_pct+'/'+team.marksman_pct+')');
-  if(members.length){
-    lines.push('Squad:');
-    members.forEach(function(m,i){
-      lines.push((i+1)+'. '+m.player_name+' — '+warHeroName(m.hero1));
-    });
-  }
-  return lines.join('\n');
-}
-
-function copyWarTeam(teamId){
-  var team=WAR_TEAMS.find(function(t){ return t.id===teamId; });
-  if(!team) return;
-  var members=WAR_MEMBERS.filter(function(m){ return m.team_id===teamId; }).sort(function(a,b){ return a.position-b.position; });
-  navigator.clipboard.writeText(buildWarTeamCopyText(team, members)).then(function(){ toast('✅ Team copied!'); });
-}
-
-function renderWarBoard(el, isAdm){
-  if(!WAR_TEAMS.length){
-    el.innerHTML='<div class="empty"><div class="empty-icon">⚔️</div><p>No war teams set up yet.</p></div>';
-    return;
-  }
-
-  var grouped={};
-  WAR_TEAMS.forEach(function(t){ if(!grouped[t.alliance]) grouped[t.alliance]=[]; grouped[t.alliance].push(t); });
-  var alKeys=Object.keys(grouped).sort();
-
-  var html='';
-  alKeys.forEach(function(al){
-    if(alKeys.length>1){
-      html+='<div class="glabel" style="margin-top:4px;color:'+(ALLIANCE_COLORS[al]||'var(--t3)')+';">'+escHtml(al)+'</div>';
-    }
-    html+='<div class="team-grid">';
-    grouped[al].forEach(function(team){
-      var members=WAR_MEMBERS.filter(function(m){ return m.team_id===team.id; }).sort(function(a,b){ return a.position-b.position; });
-      var heroes=[team.hero1,team.hero2,team.hero3].map(warHeroName).map(escHtml).join(' · ');
-      html+=
-        '<div class="team-card"><div class="team-hdr" style="align-items:center;"><span class="team-name" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'+escHtml(team.team_name)+warTypeBadgeHtml(team)+'</span>'+
-          (isAdm?'<button class="link-btn warCopyTeam" data-id="'+team.id+'">Copy</button>':'')+
-          (isAdm?'<button class="link-btn warDupBoard" data-id="'+team.id+'" title="Duplicate team" aria-label="Duplicate team">Duplicate</button>':'')+
-        '</div>'+
-        '<div class="group" style="margin-bottom:14px;">'+
-          '<div class="war-lead">'+
-            '<div class="war-lead-top"><span class="war-lead-lbl">Leader</span><span class="war-lead-name">'+escHtml(team.leader_name||'—')+'</span></div>'+
-            '<div class="war-lead-heroes">'+heroes+'</div>'+
-            '<div class="war-pcts"><span>Inf <b>'+(team.infantry_pct||0)+'%</b></span><span>Lan <b>'+(team.lancer_pct||0)+'%</b></span><span>Mar <b>'+(team.marksman_pct||0)+'%</b></span></div>'+
-          '</div>'+
-          (members.length?
-            members.map(function(m,i){
-              return '<div class="ord-row"><span class="ord-n">'+(i+1)+'</span>'+
-                '<span class="ord-kind" style="color:var(--t);font-size:15px;font-weight:600;">'+escHtml(m.player_name)+'</span>'+
-                '<span class="ord-st">'+escHtml(warHeroName(m.hero1))+'</span></div>';
-            }).join('')
-            :'<div class="ord-row"><span class="ord-kind" style="color:var(--t3);">No squad members yet</span></div>')+
-        '</div></div>';
-    });
-    html+='</div>';
-  });
-  el.innerHTML=html;
-
-  el.querySelectorAll('.warCopyTeam').forEach(function(btn){
-    btn.addEventListener('click',function(){ copyWarTeam(btn.dataset.id); });
-  });
-
-  if(isAdm){
-    el.querySelectorAll('.warDupBoard').forEach(function(btn){
-      btn.addEventListener('click',function(){ duplicateWarTeam(btn.dataset.id); });
-    });
-  }
-}
-
-// The team's single formation: 3 hero slots locked one-per-troop-class
-// (matches the game's one-hero-per-troop-type rally mechanic — slot 1 is
-// always an Infantry hero, slot 2 Lancer, slot 3 Marksman) + the 3
-// troop-type percent inputs + a live sum readout.
-function renderFormationFields(prefix, values){
-  var slotClasses=['Infantry','Lancer','Marksman'];
-  return '<div style="display:flex;gap:6px;margin-bottom:6px;">'+
-      slotClasses.map(function(cls,i){
-        var n=i+1;
-        return '<select class="sel" id="'+prefix+'Hero'+n+'" style="flex:1;font-size:12px;">'+warHeroOptsForClass(cls, values['hero'+n]||'')+'</select>';
-      }).join('')+
-    '</div>'+
-    '<div style="display:flex;gap:6px;align-items:center;">'+
-      '<input class="inp" type="number" min="0" max="100" id="'+prefix+'Inf" placeholder="Inf %" value="'+(values.infantry_pct!=null?values.infantry_pct:'')+'" style="flex:1;">'+
-      '<input class="inp" type="number" min="0" max="100" id="'+prefix+'Lan" placeholder="Lan %" value="'+(values.lancer_pct!=null?values.lancer_pct:'')+'" style="flex:1;">'+
-      '<input class="inp" type="number" min="0" max="100" id="'+prefix+'Mar" placeholder="Mar %" value="'+(values.marksman_pct!=null?values.marksman_pct:'')+'" style="flex:1;">'+
-      '<span id="'+prefix+'SumLbl" style="font-size:11px;font-weight:700;width:44px;text-align:right;flex-shrink:0;"></span>'+
-    '</div>';
-}
-
-// Only the Infantry (1st) slot matters for squad members in practice, so
-// slots 2/3 are locked out entirely — shown as a static, non-interactive
-// "Other" label instead of a functional select.
-function renderMemberHeroFields(prefix, values){
-  return '<div style="display:flex;gap:6px;">'+
-      '<select class="sel" id="'+prefix+'Hero1" style="flex:2;font-size:12px;">'+warHeroOptsAll(values.hero1||'')+'</select>'+
-      '<div class="sel-locked">—</div>'+
-      '<div class="sel-locked">—</div>'+
-    '</div>';
-}
-
-// Live-caps each percent field against the other two so their sum can
-// never exceed 100 while typing (Save-time validation stays as a
-// backstop, matching the DB CHECK constraint).
-function bindFormationFields(prefix){
-  var infEl=document.getElementById(prefix+'Inf'), lanEl=document.getElementById(prefix+'Lan'), marEl=document.getElementById(prefix+'Mar');
-  var lbl=document.getElementById(prefix+'SumLbl');
-  if(!infEl||!lanEl||!marEl||!lbl) return;
-  var fields=[infEl,lanEl,marEl];
-  function refresh(changed){
-    if(changed){
-      var others=fields.filter(function(f){ return f!==changed; }).reduce(function(s,f){ return s+(parseInt(f.value)||0); },0);
-      var maxAllowed=Math.max(0,100-others);
-      if((parseInt(changed.value)||0)>maxAllowed) changed.value=maxAllowed;
-    }
-    fields.forEach(function(f){
-      var others=fields.filter(function(x){ return x!==f; }).reduce(function(s,x){ return s+(parseInt(x.value)||0); },0);
-      f.max=Math.max(0,100-others);
-    });
-    var sum=fields.reduce(function(s,f){ return s+(parseInt(f.value)||0); },0);
-    lbl.textContent=sum+'%';
-    lbl.style.color=sum===100?'var(--green)':'var(--red)';
-  }
-  fields.forEach(function(f){ f.addEventListener('input',function(){ refresh(f); }); });
-  refresh(null);
-}
-
-function formationSum(prefix){
-  var inf=parseInt(document.getElementById(prefix+'Inf').value)||0;
-  var lan=parseInt(document.getElementById(prefix+'Lan').value)||0;
-  var mar=parseInt(document.getElementById(prefix+'Mar').value)||0;
-  return inf+lan+mar;
-}
-
-function readFormation(prefix){
-  return {
-    hero1: document.getElementById(prefix+'Hero1').value||null,
-    hero2: document.getElementById(prefix+'Hero2').value||null,
-    hero3: document.getElementById(prefix+'Hero3').value||null,
-    infantry_pct: parseInt(document.getElementById(prefix+'Inf').value)||0,
-    lancer_pct: parseInt(document.getElementById(prefix+'Lan').value)||0,
-    marksman_pct: parseInt(document.getElementById(prefix+'Mar').value)||0
-  };
-}
-
-function readMemberHeroes(prefix){
-  return {
-    hero1: document.getElementById(prefix+'Hero1').value||null,
-    hero2: null,
-    hero3: null
-  };
-}
-
-function setFormationFields(prefix, values){
-  document.getElementById(prefix+'Hero1').value=values.hero1||'';
-  document.getElementById(prefix+'Hero2').value=values.hero2||'';
-  document.getElementById(prefix+'Hero3').value=values.hero3||'';
-  document.getElementById(prefix+'Inf').value=values.infantry_pct!=null?values.infantry_pct:'';
-  document.getElementById(prefix+'Lan').value=values.lancer_pct!=null?values.lancer_pct:'';
-  document.getElementById(prefix+'Mar').value=values.marksman_pct!=null?values.marksman_pct:'';
-  bindFormationFields(prefix);
-}
-
-// Recolors/relabels the formation section header to match the selected
-// Attack/Defense type.
-function updateFormationTypeStyle(){
-  var sel=document.getElementById('warTypeSel');
-  var lbl=document.getElementById('warFormationLabel');
-  if(!sel||!lbl) return;
-  var isAtk=sel.value==='Attack';
-  lbl.style.color=isAtk?'var(--red)':'var(--steel)';
-  lbl.textContent=(isAtk?'⚔️ Attack':'🛡️ Defense')+' Formation';
-}
-
-// Renders the dynamic (add/remove) squad-member rows from WAR_EDIT_MEMBERS
-// into #warMemberRows, and (re)binds roster-select/manual-entry mutual
-// exclusion. Members only pick heroes (no percent — they follow the
-// team's single ratio), so there's no per-row validation to bind here.
-// Cycling accent palette (hex + matching rgb triplet for tint backgrounds)
-// so consecutive squad rows read as visually distinct blocks instead of
-// one repeated card — see feedback on the all-identical-rows screenshot.
-var WAR_MEMBER_ROW_COLORS=[
-  {hex:'#c9974b',rgb:'201,151,75'},
-  {hex:'#7a9c72',rgb:'122,156,114'},
-  {hex:'#8f7aa8',rgb:'143,122,168'},
-  {hex:'#a3b3c2',rgb:'163,179,194'},
-  {hex:'#c17a45',rgb:'193,122,69'},
-  {hex:'#b5554a',rgb:'181,85,74'}
-];
-
-function renderWarMemberRows(){
-  var wrap=document.getElementById('warMemberRows');
-  if(!wrap) return;
-  wrap.innerHTML = WAR_EDIT_MEMBERS.map(function(m,idx){
-    var prefix='warMem_'+idx;
-    var isManual = m.player_name && !ALL_PLAYERS.some(function(p){ return p.name===m.player_name; });
-    var pOpts='<option value="">— Select from roster —</option>'+
-      ALL_PLAYERS.map(function(p){
-        return '<option value="'+escHtml(p.name)+'"'+(!isManual&&p.name===m.player_name?' selected':'')+'>'+escHtml(p.name)+(p.alliance?' ['+p.alliance+']':'')+'</option>';
-      }).join('');
-    var c=WAR_MEMBER_ROW_COLORS[idx%WAR_MEMBER_ROW_COLORS.length];
-    return '<div class="card" style="margin-bottom:8px;padding:10px;border-left:3px solid '+c.hex+';" data-mem-idx="'+idx+'">'+
-      '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">'+
-        '<span style="font-size:11px;font-weight:800;color:'+c.hex+';background:rgba('+c.rgb+',.18);width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;">'+(idx+1)+'</span>'+
-        '<select class="sel" id="'+prefix+'Sel" style="flex:1;font-size:12px;">'+pOpts+'</select>'+
-        '<input class="inp" id="'+prefix+'Man" placeholder="or type name" value="'+(isManual?escHtml(m.player_name):'')+'" style="flex:1;font-size:12px;" autocomplete="off">'+
-        '<button class="btn btn-d btn-sm warRemoveMember" data-idx="'+idx+'" style="flex-shrink:0;">✕</button>'+
-      '</div>'+
-      renderMemberHeroFields(prefix, m)+
-    '</div>';
-  }).join('');
-
-  WAR_EDIT_MEMBERS.forEach(function(m,idx){
-    var prefix='warMem_'+idx;
-    var selEl=document.getElementById(prefix+'Sel');
-    var manEl=document.getElementById(prefix+'Man');
-    if(selEl) selEl.addEventListener('change',function(){ if(this.value&&manEl) manEl.value=''; });
-    if(manEl) manEl.addEventListener('input',function(){ if(this.value.trim()&&selEl) selEl.value=''; });
-  });
-
-  wrap.querySelectorAll('.warRemoveMember').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      WAR_EDIT_MEMBERS.splice(parseInt(btn.dataset.idx),1);
-      renderWarMemberRows();
-    });
-  });
-}
-
-function loadWarTeamIntoForm(team){
-  WAR_EDIT_TEAM=team;
-  document.getElementById('warFormTitle').textContent='✏️ Edit Team';
-  document.getElementById('warTeamName').value=team.team_name;
-  document.getElementById('warFormAlliance').value=team.alliance||'';
-  document.getElementById('warLeaderSel').value=team.leader_name||'';
-  document.getElementById('warTypeSel').value=team.formation_type||'Attack';
-  updateFormationTypeStyle();
-  setFormationFields('warTeam', {hero1:team.hero1,hero2:team.hero2,hero3:team.hero3,infantry_pct:team.infantry_pct,lancer_pct:team.lancer_pct,marksman_pct:team.marksman_pct});
-  var members=WAR_MEMBERS.filter(function(m){ return m.team_id===team.id; }).sort(function(a,b){ return a.position-b.position; });
-  WAR_EDIT_MEMBERS=members.map(function(m){
-    return {player_name:m.player_name,hero1:m.hero1,hero2:m.hero2,hero3:m.hero3};
-  });
-  renderWarMemberRows();
-  document.getElementById('warCancelEdit').style.display='';
-  document.getElementById('warFormCard').scrollIntoView({behavior:'smooth',block:'start'});
-}
-
-// Duplicate Team: source rows are already in memory (loaded via loadAll()),
-// so this is a pure client-side clone into the create-form — no Supabase
-// round-trip happens until the admin actually clicks Save on the
-// pre-filled, renamed "(Copy)" team. Forces a rename before persisting,
-// avoiding duplicate-named teams.
-function duplicateWarTeam(teamId){
-  var team=WAR_TEAMS.find(function(t){ return t.id===teamId; });
-  if(!team) return;
-  var members=WAR_MEMBERS.filter(function(m){ return m.team_id===teamId; }).sort(function(a,b){ return a.position-b.position; });
-
-  WAR_TAB='admin';
-  WAR_EDIT_TEAM=null; // null => Save will INSERT a new row, not UPDATE
-  WAR_EDIT_MEMBERS=members.map(function(m){
-    return {player_name:m.player_name,hero1:m.hero1,hero2:m.hero2,hero3:m.hero3};
-  });
-  render(); // rebuild the module DOM with a fresh (empty) admin form
-
-  document.getElementById('warFormTitle').textContent='➕ Add New Team';
-  document.getElementById('warTeamName').value=team.team_name+' (Copy)';
-  document.getElementById('warFormAlliance').value=team.alliance||'';
-  document.getElementById('warLeaderSel').value=team.leader_name||'';
-  document.getElementById('warTypeSel').value=team.formation_type||'Attack';
-  updateFormationTypeStyle();
-  setFormationFields('warTeam', {hero1:team.hero1,hero2:team.hero2,hero3:team.hero3,infantry_pct:team.infantry_pct,lancer_pct:team.lancer_pct,marksman_pct:team.marksman_pct});
-  renderWarMemberRows();
-  document.getElementById('warFormCard').scrollIntoView({behavior:'smooth',block:'start'});
-  toast('Duplicated — rename and Save to create the new team.');
-}
-
-function renderWarAdmin(el, isAdm){
-  var teamListHtml = WAR_TEAMS.length===0
-    ? '<div class="empty" style="padding:20px 0;"><div class="empty-icon">⚔️</div><p>No teams yet. Create your first team below.</p></div>'
-    : WAR_TEAMS.map(function(team){
-        var members=WAR_MEMBERS.filter(function(m){ return m.team_id===team.id; }).sort(function(a,b){ return a.position-b.position; });
-        return '<div class="card" style="margin-bottom:10px;">'+
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">'+
-            '<div style="min-width:0;">'+
-              '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px;">'+
-                '<div style="font-size:13px;font-weight:800;">'+escHtml(team.team_name)+'</div>'+warTypeBadgeHtml(team)+
-              '</div>'+
-              '<div style="font-size:10px;color:var(--t3);">'+escHtml(team.alliance)+' · Leader: '+escHtml(team.leader_name)+'</div>'+
-            '</div>'+
-            '<div style="display:flex;gap:6px;flex-shrink:0;">'+
-              '<button class="btn btn-g btn-sm warCopyTeam" data-id="'+team.id+'" style="font-size:11px;">📋</button>'+
-              '<button class="btn btn-g btn-sm warEditTeamBtn" data-id="'+team.id+'" style="font-size:11px;">✏️</button>'+
-              '<button class="btn btn-g btn-sm warDupTeamBtn" data-id="'+team.id+'" style="font-size:11px;">⧉</button>'+
-              '<button class="btn btn-d btn-sm warDelTeamBtn" data-id="'+team.id+'" style="font-size:11px;">🗑</button>'+
-            '</div>'+
-          '</div>'+
-          (members.length?
-            '<div style="font-size:11px;color:var(--t3);">'+members.map(function(m){ return escHtml(m.player_name); }).join(', ')+'</div>'
-            :'<div style="font-size:11px;color:var(--t3);">No squad members yet</div>')+
-        '</div>';
-      }).join('');
-
-  el.innerHTML=
-    '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:rgba(230,213,180,.45);margin-bottom:10px;">Current Teams</div>'+
-    teamListHtml+
-    '<div style="height:1px;background:rgba(255,255,255,.07);margin:16px 0;"></div>'+
-    '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:rgba(230,213,180,.45);margin-bottom:10px;" id="warFormTitle">➕ Add New Team</div>'+
-    '<div id="warFormCard" class="card" style="margin-bottom:12px;">'+
-      '<div class="field"><label class="lbl">Team Name</label>'+
-        '<input class="inp" id="warTeamName" placeholder="e.g. Rally Alpha" autocomplete="off">'+
-      '</div>'+
-      '<div class="field"><label class="lbl">Alliance</label>'+
-        '<input class="inp" id="warFormAlliance" placeholder="Alliance name (e.g. BST)" autocomplete="off">'+
-      '</div>'+
-      '<div class="field"><label class="lbl">Rally Leader</label>'+
-        '<select class="sel" id="warLeaderSel">'+
-          '<option value="">— Select from roster —</option>'+
-          ALL_PLAYERS.map(function(p){ return '<option value="'+escHtml(p.name)+'">'+escHtml(p.name)+(p.alliance?' ['+p.alliance+']':'')+'</option>'; }).join('')+
-        '</select>'+
-      '</div>'+
-      '<div class="field"><label class="lbl">Team Type</label>'+
-        '<select class="sel" id="warTypeSel">'+
-          '<option value="Attack">⚔️ Attack</option>'+
-          '<option value="Defense">🛡️ Defense</option>'+
-        '</select>'+
-      '</div>'+
-      '<div class="field"><label class="lbl" id="warFormationLabel" style="color:var(--red);">⚔️ Attack Formation</label>'+renderFormationFields('warTeam',{})+'</div>'+
-      '<div class="field">'+
-        '<label class="lbl">Squad <span style="font-size:10px;color:var(--t3);font-weight:500;">(each member picks their own heroes and follows the team\'s ratio above)</span></label>'+
-        '<div id="warMemberRows"></div>'+
-        '<button class="btn btn-g btn-sm" id="warAddMemberBtn" style="margin-top:6px;">➕ Add Squad Member</button>'+
-      '</div>'+
-      '<div style="display:flex;gap:8px;margin-top:10px;">'+
-        '<button class="btn btn-p" id="warSaveTeam" style="flex:1;">Save Team</button>'+
-        '<button class="btn btn-g" id="warCancelEdit" style="display:none;flex:1;">Cancel</button>'+
-      '</div>'+
-      '<div class="err" id="warFormErr"></div>'+
-    '</div>';
-
-  bindFormationFields('warTeam');
-  document.getElementById('warTypeSel').addEventListener('change', updateFormationTypeStyle);
-  renderWarMemberRows();
-
-  el.querySelectorAll('.warCopyTeam').forEach(function(btn){
-    btn.addEventListener('click',function(){ copyWarTeam(btn.dataset.id); });
-  });
-
-  el.querySelectorAll('.warEditTeamBtn').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      var team=WAR_TEAMS.find(function(t){ return t.id===btn.dataset.id; });
-      if(team) loadWarTeamIntoForm(team);
-    });
-  });
-
-  el.querySelectorAll('.warDupTeamBtn').forEach(function(btn){
-    btn.addEventListener('click',function(){ duplicateWarTeam(btn.dataset.id); });
-  });
-
-  el.querySelectorAll('.warDelTeamBtn').forEach(function(btn){
-    btn.addEventListener('click',async function(){
-      var team=WAR_TEAMS.find(function(t){ return t.id===btn.dataset.id; });
-      if(!team) return;
-      if(!await confirmDanger('Delete team "'+team.team_name+'"? This cannot be undone.',{title:'Delete team',confirmLabel:'Delete team'})) return;
-      btn.disabled=true;
-      var tid=team.id;
-      await sb.from('war_team_members').delete().eq('team_id',tid);
-      await sb.from('war_teams').delete().eq('id',tid);
-      WAR_TEAMS=WAR_TEAMS.filter(function(t){ return t.id!==tid; });
-      WAR_MEMBERS=WAR_MEMBERS.filter(function(m){ return m.team_id!==tid; });
-      toast('✅ Team deleted.');
-      renderWarAdmin(el, isAdm);
-    });
-  });
-
-  document.getElementById('warCancelEdit').addEventListener('click',function(){
-    WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[];
-    renderWarAdmin(el, isAdm);
-  });
-
-  document.getElementById('warAddMemberBtn').addEventListener('click',function(){
-    WAR_EDIT_MEMBERS.push({player_name:'',hero1:null,hero2:null,hero3:null});
-    renderWarMemberRows();
-  });
-
-  document.getElementById('warSaveTeam').addEventListener('click',async function(){
-    var saveBtn=this;
-    var teamName=document.getElementById('warTeamName').value.trim();
-    var alliance=document.getElementById('warFormAlliance').value.trim().toUpperCase();
-    var leaderName=document.getElementById('warLeaderSel').value;
-    var formationType=document.getElementById('warTypeSel').value;
-    var errEl=document.getElementById('warFormErr');
-    errEl.textContent='';
-
-    if(!teamName){ errEl.textContent='Team name is required.'; return; }
-    if(!alliance){ errEl.textContent='Alliance is required.'; return; }
-    if(!leaderName){ errEl.textContent='Rally leader is required.'; return; }
-    if(formationSum('warTeam')!==100){ errEl.textContent='Formation percentages must sum to 100%.'; return; }
-
-    var members=[];
-    var memberRowEls=el.querySelectorAll('#warMemberRows [data-mem-idx]');
-    for(var i=0;i<memberRowEls.length;i++){
-      var idx=memberRowEls[i].dataset.memIdx;
-      var prefix='warMem_'+idx;
-      var nameSel=document.getElementById(prefix+'Sel');
-      var nameMan=document.getElementById(prefix+'Man');
-      var name=(nameMan&&nameMan.value.trim())||(nameSel&&nameSel.value)||'';
-      if(!name){ errEl.textContent='Squad member #'+(i+1)+' needs a player.'; return; }
-      var h=readMemberHeroes(prefix);
-      h.player_name=name; h.position=i+1;
-      members.push(h);
-    }
-
-    saveBtn.disabled=true; saveBtn.textContent='Saving...';
-    try{
-      var f=readFormation('warTeam');
-      var teamRow={
-        team_name:teamName, alliance:alliance, leader_name:leaderName, formation_type:formationType,
-        hero1:f.hero1, hero2:f.hero2, hero3:f.hero3,
-        infantry_pct:f.infantry_pct, lancer_pct:f.lancer_pct, marksman_pct:f.marksman_pct
-      };
-      var teamId;
-      if(WAR_EDIT_TEAM){
-        var upd=await sb.from('war_teams').update(teamRow).eq('id',WAR_EDIT_TEAM.id).select().single();
-        if(upd.error) throw upd.error;
-        teamId=WAR_EDIT_TEAM.id;
-        WAR_TEAMS=WAR_TEAMS.map(function(t){ return t.id===teamId?upd.data:t; });
-        await sb.from('war_team_members').delete().eq('team_id',teamId);
-        WAR_MEMBERS=WAR_MEMBERS.filter(function(m){ return m.team_id!==teamId; });
-      } else {
-        teamRow.created_by=SESSION.name;
-        var ins=await sb.from('war_teams').insert(teamRow).select().single();
-        if(ins.error) throw ins.error;
-        teamId=ins.data.id;
-        WAR_TEAMS.push(ins.data);
-      }
-
-      if(members.length){
-        var mRows=members.map(function(m){
-          return {team_id:teamId, player_name:m.player_name, position:m.position,
-            hero1:m.hero1, hero2:m.hero2, hero3:m.hero3};
-        });
-        var mIns=await sb.from('war_team_members').insert(mRows).select();
-        if(mIns.error) throw mIns.error;
-        WAR_MEMBERS=WAR_MEMBERS.concat(mIns.data);
-      }
-
-      WAR_EDIT_TEAM=null; WAR_EDIT_MEMBERS=[];
-      toast('✅ Team saved!');
-      renderWarAdmin(el, isAdm);
-    } catch(e){
-      errEl.textContent='Error: '+(e.message||'Unknown error');
-    } finally {
-      saveBtn.disabled=false; saveBtn.textContent='Save Team';
-    }
-  });
-}
-
-function heroInUse(heroId){
-  return WAR_TEAMS.some(function(t){ return [t.hero1,t.hero2,t.hero3].indexOf(heroId)>=0; })
-    || WAR_MEMBERS.some(function(m){ return [m.hero1,m.hero2,m.hero3].indexOf(heroId)>=0; });
-}
-function countHeroUsage(heroId){
-  var count=0;
-  WAR_TEAMS.forEach(function(t){ if([t.hero1,t.hero2,t.hero3].indexOf(heroId)>=0) count++; });
-  WAR_MEMBERS.forEach(function(m){ if([m.hero1,m.hero2,m.hero3].indexOf(heroId)>=0) count++; });
-  return count;
-}
-
-function renderWarHeroesAdmin(el){
-  var classes=['Infantry','Lancer','Marksman','Support'];
-  var listHtml = classes.map(function(cls){
-    var inClass=WAR_HEROES.filter(function(h){ return h.class===cls; });
-    if(!inClass.length) return '';
-    return '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:rgba(230,213,180,.45);margin:10px 0 6px;">'+cls+'</div>'+
-      inClass.map(function(h){
-        return '<div class="card" style="margin-bottom:6px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">'+
-          '<span style="font-size:13px;font-weight:600;">'+escHtml(h.name)+'</span>'+
-          '<div style="display:flex;gap:6px;flex-shrink:0;">'+
-            '<button class="btn btn-g btn-sm warHeroEditBtn" data-id="'+h.id+'" style="font-size:11px;">✏️</button>'+
-            '<button class="btn btn-d btn-sm warHeroDelBtn" data-id="'+h.id+'" style="font-size:11px;">🗑</button>'+
-          '</div>'+
-        '</div>';
-      }).join('');
-  }).join('');
-
-  var formHtml=(function(){
-    if(WAR_EDIT_HERO===undefined) return '';
-    var e=WAR_EDIT_HERO||{};
-    var isNew=!e.id;
-    return '<div class="card" style="margin-bottom:14px;" id="warHeroForm">'+
-      '<div style="font-size:12px;font-weight:800;color:var(--t2);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">'+(isNew?'New Hero':'Edit Hero')+'</div>'+
-      '<div class="field"><label class="lbl">Name</label><input class="inp" id="warHeroName" value="'+(e.name?escHtml(e.name):'')+'" placeholder="Hero name"></div>'+
-      '<div class="field"><label class="lbl">Class</label>'+
-        '<select class="sel" id="warHeroClass">'+
-          classes.map(function(c){ return '<option value="'+c+'"'+(e.class===c?' selected':'')+'>'+c+'</option>'; }).join('')+
-        '</select>'+
-      '</div>'+
-      '<div style="display:flex;gap:8px;">'+
-        '<button class="btn btn-p" id="warHeroSaveBtn" style="flex:1;">'+(isNew?'Add Hero':'Save Changes')+'</button>'+
-        '<button class="btn btn-g btn-sm" id="warHeroCancelBtn" style="width:auto;padding:13px 18px;">Cancel</button>'+
-      '</div>'+
-      '<div class="err" id="warHeroFormErr"></div>'+
-    '</div>';
-  })();
-
-  el.innerHTML=
-    '<button class="btn btn-p" id="warHeroNewBtn" style="margin-bottom:14px;">+ New Hero</button>'+
-    formHtml+
-    listHtml;
-
-  var newBtn=document.getElementById('warHeroNewBtn');
-  if(newBtn) newBtn.addEventListener('click',function(){ WAR_EDIT_HERO={}; renderWarHeroesAdmin(el); });
-
-  var cancelBtn=document.getElementById('warHeroCancelBtn');
-  if(cancelBtn) cancelBtn.addEventListener('click',function(){ WAR_EDIT_HERO=undefined; renderWarHeroesAdmin(el); });
-
-  var saveBtn=document.getElementById('warHeroSaveBtn');
-  if(saveBtn) saveBtn.addEventListener('click',async function(){
-    var name=document.getElementById('warHeroName').value.trim();
-    var cls=document.getElementById('warHeroClass').value;
-    var errEl=document.getElementById('warHeroFormErr');
-    if(!name){ errEl.textContent='Name is required.'; return; }
-    saveBtn.disabled=true; saveBtn.textContent='Saving...';
-    if(WAR_EDIT_HERO&&WAR_EDIT_HERO.id){
-      var r=await sb.from('war_heroes').update({name:name,class:cls}).eq('id',WAR_EDIT_HERO.id).select().single();
-      if(r.error){ errEl.textContent='Error: '+r.error.message; saveBtn.disabled=false; saveBtn.textContent='Save Changes'; return; }
-      WAR_HEROES=WAR_HEROES.map(function(x){ return x.id===r.data.id?r.data:x; });
-    } else {
-      var r=await sb.from('war_heroes').insert({name:name,class:cls}).select().single();
-      if(r.error){ errEl.textContent='Error: '+r.error.message; saveBtn.disabled=false; saveBtn.textContent='Add Hero'; return; }
-      WAR_HEROES.push(r.data);
-    }
-    WAR_EDIT_HERO=undefined; toast('✅ Saved!'); renderWarHeroesAdmin(el);
-  });
-
-  el.querySelectorAll('.warHeroEditBtn').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      WAR_EDIT_HERO=WAR_HEROES.find(function(h){ return h.id===btn.dataset.id; });
-      renderWarHeroesAdmin(el);
-    });
-  });
-
-  el.querySelectorAll('.warHeroDelBtn').forEach(function(btn){
-    btn.addEventListener('click',async function(){
-      var hid=btn.dataset.id;
-      var h=WAR_HEROES.find(function(x){ return x.id===hid; });
-      if(!h) return;
-      if(heroInUse(hid)){
-        toast('⚠️ '+h.name+' is used in '+countHeroUsage(hid)+' formation(s) — remove them first.');
-        return;
-      }
-      if(!await confirmDanger('Delete hero "'+h.name+'" from the roster?',{title:'Delete hero',confirmLabel:'Delete'})) return;
-      var r=await sb.from('war_heroes').delete().eq('id',hid);
-      if(r.error){ toast('Error: '+r.error.message); return; }
-      WAR_HEROES=WAR_HEROES.filter(function(x){ return x.id!==hid; });
-      toast('🗑 Deleted'); renderWarHeroesAdmin(el);
-    });
-  });
-}
-
-// ── WAR TEAM BUILDER END ──────────────────────────────────────
 
 // ── PRESIDENCY LEDGER ────────────────────────────────────────
 // SFC and SvS Supreme presidency rotation between alliances. Two independent
