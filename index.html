@@ -745,6 +745,7 @@ const ADMIN_NAME   = 'Otto';
 // notification text and to decide whether a "View Guide" link applies.
 var ROLE_INFO = {
   super_admin:      { label:'Super Admin',     guideKey:null,       desc:'You have full administrative access to every module.' },
+  deputy_admin:     { label:'Deputy Admin',    guideKey:null,       desc:'You run Stronghold Rotation, Transfer, Ministers and Troops, the Presidency Ledger and State Rules. In the Admin Panel you can approve and manage member accounts and give or remove the Stronghold, Ministers, Troops and Presidency admin roles.' },
   stronghold_admin: { label:'Stronghold Admin',guideKey:'rotation', desc:'You can manage Alliance Representatives and edit the weekly Stronghold/Fort rewards in the Rotation module\'s Admin tab.' },
   library_admin:    { label:'Library Admin',   guideKey:'library',  desc:'You can view the Library and add, edit, reorder, or delete entries.' },
   cj_admin:         { label:'Crazy Joe Admin', guideKey:null,       desc:'You can manage Crazy Joe team assignments.' },
@@ -760,7 +761,7 @@ var ROLE_INFO = {
 // One badge per role, coloured by kind: super admin gold, module admins
 // orange, moderator green.
 function roleBadgeHtml(role,style){
-  var cls=role==='super_admin'?'role-super':role==='moderator'?'role-mod':'role-svs';
+  var cls=role==='super_admin'||role==='deputy_admin'?'role-super':role==='moderator'?'role-mod':'role-svs';
   var lbl=ROLE_INFO[role]?ROLE_INFO[role].label:role.replace(/_/g,' ');
   return '<span class="role-badge '+cls+'"'+(style?' style="'+style+'"':'')+'>'+escHtml(lbl)+'</span>';
 }
@@ -782,16 +783,39 @@ function getRole(name){
 }
 function hasRole(name,role){ return getRoles(name).indexOf(role)>=0; }
 function isSuperAdmin(name){ return name===ADMIN_NAME||hasRole(name,'super_admin'); }
+// Deputy admin: runs Rotation, Transfer, Ministers + Troops, Presidency and
+// State Rules, and manages members. No logs, no other modules. The server
+// enforces the same rules (rls-step39); these only decide what is shown.
+function isDeputy(name){ return hasRole(name,'deputy_admin'); }
+function isChief(name){ return isSuperAdmin(name)||isDeputy(name); }
+var DEPUTY_ROLES=['stronghold_admin','minister_admin','troops_admin','presidency_admin'];
+function isOwnerName(n){ return String(n||'').trim().toLowerCase()===ADMIN_NAME.toLowerCase(); }
+// Mirrors can_manage_player(): may actor change or delete target's account?
+function canManagePlayer(actor,target){
+  if(!actor||!target||isOwnerName(target)) return false;
+  if(isSuperAdmin(actor)) return true;
+  if(isDeputy(actor)) return getRoles(target).every(function(r){ return DEPUTY_ROLES.indexOf(r)>=0; });
+  return false;
+}
+// Mirrors can_write_role(): may actor add or remove role r for target?
+function canWriteRole(actor,r,target){
+  if(!actor) return false;
+  if(r==='super_admin'||r==='deputy_admin') return actor===ADMIN_NAME;
+  if(isOwnerName(target)) return actor===ADMIN_NAME;
+  if(isSuperAdmin(actor)) return true;
+  if(isDeputy(actor)) return DEPUTY_ROLES.indexOf(r)>=0&&canManagePlayer(actor,target);
+  return false;
+}
 function isModerator(name){ return isSuperAdmin(name)||hasRole(name,'moderator'); }
 function isCjAdmin(name){ return isSuperAdmin(name)||hasRole(name,'cj_admin'); }
 function isLibraryAdmin(name){ return isSuperAdmin(name)||hasRole(name,'library_admin'); }
-function isStrongholdAdmin(name){ return isSuperAdmin(name)||hasRole(name,'stronghold_admin'); }
+function isStrongholdAdmin(name){ return isChief(name)||hasRole(name,'stronghold_admin'); }
 function isWarAdmin(name){ return isSuperAdmin(name)||hasRole(name,'war_admin'); }
 function isRallyAdmin(name){ return isSuperAdmin(name)||hasRole(name,'rally_admin'); }
 function isBearAdmin(name){ return isSuperAdmin(name)||hasRole(name,'bear_admin'); }
-function isPresidencyAdmin(name){ return isSuperAdmin(name)||hasRole(name,'presidency_admin'); }
-function isMinisterAdmin(name){ return isSuperAdmin(name)||hasRole(name,'minister_admin'); }
-function isTroopsAdmin(name){ return isSuperAdmin(name)||hasRole(name,'troops_admin'); }
+function isPresidencyAdmin(name){ return isChief(name)||hasRole(name,'presidency_admin'); }
+function isMinisterAdmin(name){ return isChief(name)||hasRole(name,'minister_admin'); }
+function isTroopsAdmin(name){ return isChief(name)||hasRole(name,'troops_admin'); }
 function isSvsLogViewer(name){ return isSuperAdmin(name)||hasRole(name,'svslog_viewer'); }
 
 // STATE
@@ -1477,6 +1501,10 @@ function renderView(){
   if(!SESSION){ renderAuth(app); return; }
   if(SESSION.pending){ renderPending(app); return; }
   if(SESSION.needsProfile){ renderProfileSetup(app); return; }
+  // Signed in but still waiting for approval: the server gives this account
+  // nothing (rls-step39), so show the waiting screen instead of an empty app.
+  var meRow=ALL_PLAYERS.find(function(p){ return p.name===SESSION.name; });
+  if(meRow&&meRow.status==='pending'){ renderPending(app); return; }
   // Hard block if no player_id (unless super admin)
   if(!isSuperAdmin(SESSION.name)){
     var myPlayer=ALL_PLAYERS.find(function(p){ return p.name===SESSION.name; });
@@ -1738,7 +1766,7 @@ function homeModules(){
 function openAdminPanel(){ PROFILE_OPEN=false; MODULE='adminpanel'; ADMIN_TAB=null; render(); window.scrollTo(0,0); }
 // Players waiting on a super admin: sign-up approvals plus name/ID changes.
 function adminPendingCount(){
-  if(!isSuperAdmin(SESSION.name)) return 0;
+  if(!isChief(SESSION.name)) return 0;
   return ALL_PLAYERS.filter(function(p){ return p.status==='pending'; }).length+ID_REQUESTS.length;
 }
 
@@ -1768,7 +1796,7 @@ function renderRail(){
   var pend=adminPendingCount();
   var notifState=typeof Notification!=='undefined'?Notification.permission:'unsupported';
   var dot=notifState==='granted'?'var(--green)':notifState==='denied'?'#6b5a42':'var(--gold)';
-  var roleTxt=isSuperAdmin(SESSION.name)?'Super Admin':(getRoles(SESSION.name).length?getRoles(SESSION.name).length+' role'+(getRoles(SESSION.name).length>1?'s':''):'Member');
+  var roleTxt=isSuperAdmin(SESSION.name)?'Super Admin':isDeputy(SESSION.name)?'Deputy Admin':(getRoles(SESSION.name).length?getRoles(SESSION.name).length+' role'+(getRoles(SESSION.name).length>1?'s':''):'Member');
   rail.innerHTML=
     '<div class="rail-brand"><div class="rail-seal">S</div><div style="min-width:0;"><div class="rail-name">State 2901</div><div class="rail-date">'+
       new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</div></div></div>'+
@@ -1950,7 +1978,7 @@ function renderProfile(app){
   var pendingReq=ID_REQUESTS.find(function(r){ return r.player_name===SESSION.name; });
 
   app.innerHTML=
-    buildModuleHeader('profile','👤',escHtml(SESSION.name),(isSuperAdmin(SESSION.name)?'Super Admin':getRoles(SESSION.name).map(function(r){ return r.replace(/_/g,' '); }).join(' · ')||'Member')+' · State 2901')+
+    buildModuleHeader('profile','👤',escHtml(SESSION.name),(isSuperAdmin(SESSION.name)?'Super Admin':getRoles(SESSION.name).map(function(r){ return ROLE_INFO[r]?ROLE_INFO[r].label:r.replace(/_/g,' '); }).join(' · ')||'Member')+' · State 2901')+
     '<div class="content content-form">'+
       '<div style="background:rgba(26,18,10,.6);border:1px solid rgba(196,155,92,.14);border-radius:14px;padding:16px;margin-bottom:12px;">'+
         '<div style="font-size:12px;font-weight:800;color:var(--ac);margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px;">👤 Profile Information</div>'+
@@ -2499,7 +2527,7 @@ function hexToRgb(hex){
   return ((num>>16)&255)+','+((num>>8)&255)+','+(num&255);
 }
 
-function isRotAdmin(name){ return isSuperAdmin(name)||ALLIANCE_REPS.some(function(r){ return r.player_name===name; }); }
+function isRotAdmin(name){ return isChief(name)||ALLIANCE_REPS.some(function(r){ return r.player_name===name; }); }
 
 function getCurrentWeekStart(){
   var now=new Date();
@@ -2635,9 +2663,9 @@ function allSelsDone(){
 
 // -- RENDER ROTATION APP ---------------------------------
 function renderRotApp(app){
-  var canAdmin=isSuperAdmin(SESSION.name)||isStrongholdAdmin(SESSION.name);
+  var canAdmin=isChief(SESSION.name)||isStrongholdAdmin(SESSION.name);
   var isRep=MY_ALLIANCES.length>0||MY_ALLIANCE!==null;
-  var chipCls=isSuperAdmin(SESSION.name)?'player-chip adm':'player-chip';
+  var chipCls=isChief(SESSION.name)?'player-chip adm':'player-chip';
   var tabs=[{id:'board',icon:'🏰',label:'Board'},{id:'register',icon:'📝',label:'My Selection'}];
   if(canAdmin) tabs.push({id:'admin',icon:'👑',label:'Admin'});
   if(canAdmin||MY_ALLIANCES.length) tabs.push({id:'history',icon:'📅',label:'History'});
@@ -2677,7 +2705,7 @@ function renderRotApp(app){
 
 // -- BOARD ------------------------------------------------
 function renderRotBoard(rc){
-  var canCopy=isSuperAdmin(SESSION.name)||isStrongholdAdmin(SESSION.name)||MY_ALLIANCES.length>0||MY_ALLIANCE!==null;
+  var canCopy=isChief(SESSION.name)||isStrongholdAdmin(SESSION.name)||MY_ALLIANCES.length>0||MY_ALLIANCE!==null;
   var sels=getCurrentWeekSels();
   var ro=getRotOrder();
   var currentTurn=getCurrentTurnAlliance();
@@ -2707,7 +2735,7 @@ function renderRotBoard(rc){
     '<span class="hero-meta"><span>'+metaL+'</span><span>'+(winStatus.forced?'Set by admin':(winStatus.open?'left':'until open'))+'</span></span>'+
   '</div>';
 
-  var canAdminBoard=isSuperAdmin(SESSION.name);
+  var canAdminBoard=isChief(SESSION.name);
   // Strongholds grid
   var shHtml='';
   for(var i=1;i<=4;i++){
@@ -2863,13 +2891,13 @@ function renderRotBoard(rc){
 
 // -- SELECTION PANEL --------------------------------------
 function renderRotSelect(rc){
-  if(!MY_ALLIANCE&&!isSuperAdmin(SESSION.name)){
+  if(!MY_ALLIANCE&&!isChief(SESSION.name)){
     rc.innerHTML='<div class="empty"><div class="empty-icon">🔒</div><p>You are not registered as an alliance representative.<br>Contact the admin.</p></div>';
     return;
   }
 
   // Multi-alliance rep: show alliance picker if not chosen yet
-  if(MY_ALLIANCES.length>1&&!window._superAdminAlliance&&!isSuperAdmin(SESSION.name)){
+  if(MY_ALLIANCES.length>1&&!window._superAdminAlliance&&!isChief(SESSION.name)){
     var selsNow=getCurrentWeekSels();
     var doneSels=selsNow.map(function(s){ return s.alliance; });
     rc.innerHTML=
@@ -2891,7 +2919,7 @@ function renderRotSelect(rc){
   }
 
   // Super admin: show alliance picker if no alliance set
-  if(isSuperAdmin(SESSION.name)&&!window._superAdminAlliance){
+  if(isChief(SESSION.name)&&!window._superAdminAlliance){
     var selsNow=getCurrentWeekSels();
     var doneSels=selsNow.map(function(s){ return s.alliance; });
     rc.innerHTML=
@@ -2926,7 +2954,7 @@ function renderRotSelect(rc){
 
   // Check selection window
   var selWin = getSelectionWindowStatus();
-  if(!selWin.open && !isSuperAdmin(SESSION.name)){
+  if(!selWin.open && !isChief(SESSION.name)){
     rc.innerHTML='<div class="card" style="text-align:center;">'+
       '<div style="font-size:40px;margin-bottom:12px;">🔒</div>'+
       '<div style="font-family:var(--serif);font-size:16px;color:var(--red);margin-bottom:8px;">Selections Closed</div>'+
@@ -2949,7 +2977,7 @@ function renderRotSelect(rc){
       var myPos=ro2.order.indexOf(myAlliance);
       var nextAl=myPos<ro2.order.length-1?ro2.order[myPos+1]:null;
       var nextSel=nextAl?sels.find(function(s){ return s.alliance===nextAl; }):null;
-      var canUndo=isSuperAdmin(SESSION.name)||(nextAl&&!nextSel);
+      var canUndo=isChief(SESSION.name)||(nextAl&&!nextSel);
       return canUndo?'<button class="btn btn-d btn-sm" id="undoSelBtn" style="margin-top:16px;width:auto;padding:8px 16px;">↩ Undo Selection</button>':
         '<div style="font-size:11px;color:#6b5a42;margin-top:12px;">Undo not available — next alliance has already selected.</div>';
     })()+
@@ -2965,7 +2993,7 @@ function renderRotSelect(rc){
     return;
   }
 
-  if(!isMyTurn&&!isSuperAdmin(SESSION.name)&&myAlliance!==currentTurn){
+  if(!isMyTurn&&!isChief(SESSION.name)&&myAlliance!==currentTurn){
     var pos=ro.order.indexOf(myAlliance);
     rc.innerHTML='<div class="card" style="text-align:center;">'+
       '<div style="font-size:40px;margin-bottom:12px;">⏳</div>'+
@@ -3152,7 +3180,7 @@ function renderRotSelect(rc){
       isWinner?'🏆 '+shCount+' SH + 2 Forts':isTop4?'SH + Fort':'Fort only';
 
     rc.innerHTML=
-      (isSuperAdmin(SESSION.name)?'<button class="btn btn-g" style="margin-bottom:10px;padding:8px;font-size:12px;" id="backAlliancePick">← Change Alliance</button>':'')+
+      (isChief(SESSION.name)?'<button class="btn btn-g" style="margin-bottom:10px;padding:8px;font-size:12px;" id="backAlliancePick">← Change Alliance</button>':'')+
       '<div class="hero">'+
         '<span class="hero-top"><span class="home-eyebrow">Selecting for</span><span class="home-pill open"><span class="dot"></span>'+pillTxt+'</span></span>'+
         '<span class="hero-mid"><span class="hero-big" style="color:'+(ALLIANCE_COLORS[myAlliance]||'var(--gold)')+';">'+myAlliance+'</span></span>'+
@@ -3227,8 +3255,8 @@ function renderRotSelect(rc){
 
 // -- ROTATION ADMIN ---------------------------------------
 function renderRotAdmin(rc){
-  if(!isSuperAdmin(SESSION.name)&&!isStrongholdAdmin(SESSION.name)){ rc.innerHTML='<div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div>'; return; }
-  var isFullAdmin=isSuperAdmin(SESSION.name);
+  if(!isChief(SESSION.name)&&!isStrongholdAdmin(SESSION.name)){ rc.innerHTML='<div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div>'; return; }
+  var isFullAdmin=isChief(SESSION.name);
 
   var ro=getRotOrder();
   var top4str=ro.top4.join(', ');
@@ -3275,7 +3303,7 @@ function renderRotAdmin(rc){
       '<input type="color" class="al-color" data-al="'+al+'" value="'+hex+'" title="Alliance colour" style="width:24px;height:22px;padding:0;border:1px solid rgba(196,155,92,.25);border-radius:4px;background:none;cursor:pointer;flex-shrink:0;">'+
       '<div class="al-name" style="flex:1;font-size:12px;font-weight:800;color:'+color+';min-width:0;">'+al+'</div>'+
       '<div style="display:flex;gap:2px;flex-shrink:0;">'+
-        '<button class="rot-act-btn rename-al" data-al="'+al+'" data-group="'+group+'" title="Rename" style="padding:2px 5px;font-size:11px;">✏️</button>'+
+        (isSuperAdmin(SESSION.name)?'<button class="rot-act-btn rename-al" data-al="'+al+'" data-group="'+group+'" title="Rename" style="padding:2px 5px;font-size:11px;">✏️</button>':'')+
         '<button class="rot-act-btn move-up-al" data-al="'+al+'" data-group="'+group+'" data-idx="'+idx+'" '+(canUp?'':'disabled')+' title="Move up" style="padding:2px 5px;font-size:11px;">▲</button>'+
         '<button class="rot-act-btn move-dn-al" data-al="'+al+'" data-group="'+group+'" data-idx="'+idx+'" '+(canDown?'':'disabled')+' title="Move down" style="padding:2px 5px;font-size:11px;">▼</button>'+
         '<button class="rot-act-btn move-grp-al" data-al="'+al+'" data-group="'+group+'" title="'+(isTop?'Move to Bot 5':'Move to Top 4')+'" style="padding:2px 5px;font-size:11px;">'+(isTop?'↓':'↑')+'</button>'+
@@ -3298,7 +3326,7 @@ function renderRotAdmin(rc){
       '<input type="color" class="al-color" data-al="'+al+'" value="'+hex+'" title="Alliance colour" style="width:24px;height:22px;padding:0;border:1px solid rgba(196,155,92,.25);border-radius:4px;background:none;cursor:pointer;flex-shrink:0;">'+
       '<div class="al-name" style="flex:1;font-size:12px;font-weight:800;color:'+color+';min-width:0;">'+al+'</div>'+
       '<div style="display:flex;gap:2px;flex-shrink:0;">'+
-        '<button class="rot-act-btn rename-al" data-al="'+al+'" data-group="bench" title="Rename" style="padding:2px 5px;font-size:11px;">✏️</button>'+
+        (isSuperAdmin(SESSION.name)?'<button class="rot-act-btn rename-al" data-al="'+al+'" data-group="bench" title="Rename" style="padding:2px 5px;font-size:11px;">✏️</button>':'')+
         '<button class="rot-act-btn unbench-al" data-al="'+al+'" data-to="top4" title="Move to SH alliances" style="padding:2px 6px;font-size:11px;">→ SH</button>'+
         '<button class="rot-act-btn unbench-al" data-al="'+al+'" data-to="bot5" title="Move to Fort alliances" style="padding:2px 6px;font-size:11px;">→ Fort</button>'+
         '<button class="rot-act-btn del-al" data-al="'+al+'" data-group="bench" title="Remove" style="color:var(--red);padding:2px 5px;font-size:11px;">🗑</button>'+
@@ -3895,7 +3923,7 @@ function fmtCountdown(secs){
 // TRANSFER MODULE
 // ═══════════════════════════════════════════════════════
 
-function isTransferAdmin(name){ return isSuperAdmin(name)||ALLIANCE_REPS.some(function(r){ return r.player_name===name&&r.alliance==='TRANSFER'; }); }
+function isTransferAdmin(name){ return isChief(name)||ALLIANCE_REPS.some(function(r){ return r.player_name===name&&r.alliance==='TRANSFER'; }); }
 
 function formatPower(p){
   if(!p) return '0';
@@ -3915,7 +3943,7 @@ function parsePower(s){
 }
 
 function renderTransferApp(app){
-  if(!isTransferAdmin(SESSION.name)&&!isSuperAdmin(SESSION.name)){
+  if(!isTransferAdmin(SESSION.name)&&!isChief(SESSION.name)){
     app.innerHTML=
       '<div class="hdr"><div class="hdr-brand">'+
         '<button style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(230,213,180,.75);font-size:14px;font-weight:600;cursor:pointer;padding:6px 13px;border-radius:10px;margin-right:8px;font-family:Manrope,sans-serif;" id="backHome">← Back</button>'+
@@ -3926,9 +3954,9 @@ function renderTransferApp(app){
     document.getElementById('backHome').addEventListener('click',function(){ MODULE=null; render(); });
     return;
   }
-  var chipCls=isSuperAdmin(SESSION.name)?'player-chip adm':'player-chip';
+  var chipCls=isChief(SESSION.name)?'player-chip adm':'player-chip';
   var tabs=[{id:'list',icon:'📋',label:'Invites'}];
-  if(isSuperAdmin(SESSION.name)) tabs.push({id:'admin',icon:'👑',label:'Admin'});
+  if(isChief(SESSION.name)) tabs.push({id:'admin',icon:'👑',label:'Admin'});
   var navHtml=tabs.map(function(t){
     return '<button class="nav-btn '+(t.id==='admin'?'adm-btn ':'')+( TR_TAB===t.id?'on':'')+'" data-tab="'+t.id+'"><span class="ic">'+t.icon+'</span>'+t.label+'</button>';
   }).join('');
@@ -3945,7 +3973,7 @@ function renderTransferApp(app){
   var tc=document.getElementById('trContent');
   if(TR_TAB==='list')  renderTransferList(tc);
   if(TR_TAB==='edit')  renderTransferEdit(tc);
-  if(TR_TAB==='admin'&&isSuperAdmin(SESSION.name)) renderTransferAdmin(tc);
+  if(TR_TAB==='admin'&&isChief(SESSION.name)) renderTransferAdmin(tc);
 }
 
 function renderTransferList(tc){
@@ -4117,7 +4145,7 @@ function renderTransferList(tc){
 }
 
 function renderTransferAdmin(tc){
-  if(!isSuperAdmin(SESSION.name)){
+  if(!isChief(SESSION.name)){
     tc.innerHTML='<div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div>';
     return;
   }
@@ -4376,6 +4404,7 @@ function renderRotHistory(rc){
 // ═══════════════════════════════════════════════════════
 function renderAdminPanel(app){
   var isSuper = isSuperAdmin(SESSION.name);
+  var isChf = isChief(SESSION.name);
   var isMod = isModerator(SESSION.name);
   var isTrMgr = ALLIANCE_REPS.some(function(r){ return r.player_name===SESSION.name&&r.alliance==='TRANSFER'; });
   var isStrAdm = isStrongholdAdmin(SESSION.name);
@@ -4383,13 +4412,13 @@ function renderAdminPanel(app){
   // Sections the user may open, grouped like an iOS settings list.
   var pendingPlayers=ALL_PLAYERS.filter(function(p){ return p.status==='pending'; }).length+ID_REQUESTS.length;
   var tabs=[];
-  if(isSuper)              tabs.push({id:'players',group:'People',label:'Players',sub:'Approvals, IDs & accounts',color:'#e3bc6a',badge:pendingPlayers,val:ALL_PLAYERS.length});
-  if(isSuper)              tabs.push({id:'roles',group:'People',label:'Roles',sub:'Who can manage what',color:'#e3bc6a',val:ADMIN_ROLES.length});
-  if(isSuper||isStrAdm)    tabs.push({id:'rotation',group:'Modules',label:'Rotation',sub:'Order, reps & rewards',color:MOD_COLORS.rotation.text});
-  if(isSuper||isTrMgr)     tabs.push({id:'transfer',group:'Modules',label:'Transfer',sub:'Transfer periods',color:MOD_COLORS.transfer.text});
+  if(isChf)                tabs.push({id:'players',group:'People',label:'Players',sub:'Approvals, IDs & accounts',color:'#e3bc6a',badge:pendingPlayers,val:ALL_PLAYERS.length});
+  if(isChf)                tabs.push({id:'roles',group:'People',label:'Roles',sub:'Who can manage what',color:'#e3bc6a',val:ADMIN_ROLES.length});
+  if(isChf||isStrAdm)      tabs.push({id:'rotation',group:'Modules',label:'Rotation',sub:'Order, reps & rewards',color:MOD_COLORS.rotation.text});
+  if(isChf||isTrMgr)       tabs.push({id:'transfer',group:'Modules',label:'Transfer',sub:'Transfer periods',color:MOD_COLORS.transfer.text});
   if(isMinisterAdmin(SESSION.name)) tabs.push({id:'ministers',group:'Modules',label:'Ministers',sub:'SvS minister applications',color:'#d4a95e'});
   if(isTroopsAdmin(SESSION.name))   tabs.push({id:'troops',group:'Modules',label:'Troops',sub:'Troop reports',color:MOD_COLORS.rotation.text});
-  if(isSuper)              tabs.push({id:'stats',group:'System',label:'Stats',sub:'Players by alliance',color:'#a3b3c2'});
+  if(isChf)                tabs.push({id:'stats',group:'System',label:'Stats',sub:'Players by alliance',color:'#a3b3c2'});
   if(isSuper)              tabs.push({id:'logs',group:'System',label:'Logs',sub:'Every change & app error',color:'#a3b3c2'});
   var ICON_FOR={players:'players',roles:'roles',rotation:'rotation',transfer:'transfer',ministers:'ministers',troops:'troops',stats:'stats',logs:'logs'};
 
@@ -4440,7 +4469,7 @@ function renderAdminPanel(app){
 
 // ── PLAYERS TAB ──────────────────────────────────────────
 function renderAdminPlayers(ac){
-  if(!isSuperAdmin(SESSION.name)){
+  if(!isChief(SESSION.name)){
     ac.innerHTML='<div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div>';
     return;
   }
@@ -4512,9 +4541,12 @@ function renderAdminPlayers(ac){
       return '<span style="font-size:9px;background:rgba(201,151,75,.1);color:#d9ab5c;border:1px solid rgba(201,151,75,.28);border-radius:5px;padding:1px 5px;">Rep: '+r.alliance+'</span>';
     }).join(' ');
     var dupId=p.player_id&&approved.filter(function(x){ return x.player_id===p.player_id; }).length>1;
+    // Owner, other chiefs and holders of roles you cannot give: no account actions.
+    var canMng=canManagePlayer(SESSION.name,p.name);
     return '<div style="'+(dupId?'background:rgba(181,85,74,.06);':'')+';border-radius:8px;padding:9px 6px;border-bottom:1px solid rgba(196,155,92,.06);">'+
       '<div style="display:flex;align-items:center;gap:8px;">'+
-        '<input type="checkbox" class="bulk-sel-cb" data-player="'+p.name+'" style="width:15px;height:15px;flex-shrink:0;cursor:pointer;accent-color:var(--red);" '+(SEL.has(p.name)?'checked':'')+'>'+
+        (canMng?'<input type="checkbox" class="bulk-sel-cb" data-player="'+p.name+'" aria-label="Select '+escHtml(p.name)+'" style="width:15px;height:15px;flex-shrink:0;cursor:pointer;accent-color:var(--red);" '+(SEL.has(p.name)?'checked':'')+'>':
+          '<span style="width:15px;flex-shrink:0;"></span>')+
         '<div style="flex:1;min-width:0;">'+
           '<div style="font-size:13px;font-weight:700;color:#f2e6d0;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">'+
             p.name+' '+roleTag+' '+repTags+
@@ -4524,10 +4556,10 @@ function renderAdminPlayers(ac){
             (p.player_id?'<span style="font-family:var(--mono);color:#e3bc6a;">'+p.player_id+'</span>':'<span style="color:#b5554a;">No ID</span>')+
           '</div>'+
         '</div>'+
-        '<div style="display:flex;gap:4px;flex-shrink:0;">'+
-          '<button class="btn btn-d btn-sm reset-pin" data-player="'+p.name+'" title="Reset PIN" style="padding:4px 8px;font-size:11px;">🔑</button>'+
-          '<button class="btn btn-d btn-sm del-account" data-player="'+p.name+'" title="Delete" style="padding:4px 8px;font-size:11px;">🗑</button>'+
-        '</div>'+
+        (canMng?'<div style="display:flex;gap:4px;flex-shrink:0;">'+
+          '<button class="btn btn-d btn-sm reset-pin" data-player="'+p.name+'" title="Reset PIN" aria-label="Reset PIN for '+escHtml(p.name)+'" style="padding:4px 8px;font-size:11px;">🔑</button>'+
+          '<button class="btn btn-d btn-sm del-account" data-player="'+p.name+'" title="Delete" aria-label="Delete '+escHtml(p.name)+'" style="padding:4px 8px;font-size:11px;">🗑</button>'+
+        '</div>':'<span style="font-size:10px;color:var(--t3);flex-shrink:0;">Protected</span>')+
       '</div>'+
     '</div>';
   }
@@ -4585,29 +4617,7 @@ function renderAdminPlayers(ac){
     bulkDeleteBtn.disabled=true;
     var okCount=0, failCount=0;
     for(var i=0;i<names.length;i++){
-      var pl=names[i];
-      var r1=await sb.from('admin_roles').delete().eq('player_name',pl);
-      if(r1.error){ failCount++; continue; }
-      ADMIN_ROLES=ADMIN_ROLES.filter(function(x){ return x.player_name!==pl; });
-      var r2=await sb.from('alliance_reps').delete().eq('player_name',pl);
-      if(r2.error){ failCount++; continue; }
-      ALLIANCE_REPS=ALLIANCE_REPS.filter(function(x){ return x.player_name!==pl; });
-      var r5=await sb.from('id_change_requests').delete().eq('player_name',pl);
-      if(r5.error){ failCount++; continue; }
-      ID_REQUESTS=ID_REQUESTS.filter(function(x){ return x.player_name!==pl; });
-      var r6=await sb.from('push_subscriptions').delete().eq('player_name',pl);
-      if(r6.error){ failCount++; continue; }
-      var r7=await sb.from('war_team_members').delete().eq('player_name',pl);
-      if(r7.error){ failCount++; continue; }
-      WAR_MEMBERS=WAR_MEMBERS.filter(function(x){ return x.player_name!==pl; });
-      var r8=await sb.from('cj_team_members').delete().eq('player_name',pl);
-      if(r8.error){ failCount++; continue; }
-      CJ_MEMBERS=CJ_MEMBERS.filter(function(x){ return x.player_name!==pl; });
-      await sb.from('rally_timer_state').delete().eq('player_name',pl); // non-fatal: a leftover list is harmless
-      var r3=await sb.from('players').delete().eq('name',pl);
-      if(r3.error){ failCount++; continue; }
-      ALL_PLAYERS=ALL_PLAYERS.filter(function(p){ return p.name!==pl; });
-      okCount++;
+      if(await deletePlayerAccount(names[i])) okCount++; else failCount++;
     }
     SEL.clear();
     toast(okCount+' deleted'+(failCount?', '+failCount+' failed':''));
@@ -4643,21 +4653,12 @@ function renderAdminPlayers(ac){
   ac.querySelectorAll('.approve-id-req').forEach(function(btn){
     btn.addEventListener('click',async function(){
       var player=btn.dataset.player; var newId=btn.dataset.newid; var reqType=btn.dataset.type||'id';
+      if(!canManagePlayer(SESSION.name,player)){ toast('Only '+ADMIN_NAME+' can change this account'); return; }
       if(reqType==='name'){
-        // Name change - update all tables
-        var r1=await sb.from('players').update({name:newId}).eq('name',player);
+        // Name change: one server call renames the player in every table and
+        // marks the request approved (rls-step39).
+        var r1=await sb.rpc('admin_approve_name_change',{request_id:String(btn.dataset.id)});
         if(r1.error){ toast('Error: '+r1.error.message); return; }
-        var r2=await sb.from('alliance_reps').update({player_name:newId}).eq('player_name',player);
-        if(r2.error){ toast('Error: '+r2.error.message); return; }
-        var r3=await sb.from('admin_roles').update({player_name:newId}).eq('player_name',player);
-        if(r3.error){ toast('Error: '+r3.error.message); return; }
-        var r7=await sb.from('push_subscriptions').update({player_name:newId}).eq('player_name',player);
-        if(r7.error){ toast('Error: '+r7.error.message); return; }
-        var r8=await sb.from('war_team_members').update({player_name:newId}).eq('player_name',player);
-        if(r8.error){ toast('Error: '+r8.error.message); return; }
-        var r9=await sb.from('cj_team_members').update({player_name:newId}).eq('player_name',player);
-        if(r9.error){ toast('Error: '+r9.error.message); return; }
-        await sb.from('rally_timer_state').update({player_name:newId}).eq('player_name',player); // non-fatal
         var p=ALL_PLAYERS.find(function(x){ return x.name===player; });
         if(p) p.name=newId;
         ALLIANCE_REPS.forEach(function(r){ if(r.player_name===player) r.player_name=newId; });
@@ -4717,9 +4718,10 @@ function renderAdminPlayers(ac){
       var newPin=await promptText('Set a new PIN for '+pl,{title:'Reset PIN',placeholder:'6 digits',confirmLabel:'Set PIN'});
       if(newPin===null) return;
       if(!/^\d{6}$/.test(newPin)){ toast('PIN must be exactly 6 digits'); return; }
-      var r=await sb.from('players').update({pin:newPin}).eq('name',pl);
+      // Sent hashed; the server also signs that player out on every device.
+      var r=await sb.rpc('admin_reset_pin',{target:pl,pin_hash:await hashPin(newPin)});
       if(r.error){ toast('Error: '+r.error.message); return; }
-      toast('🔑 PIN reset for '+pl);
+      toast('🔑 PIN reset for '+pl+'. They are signed out everywhere.');
     });
   });
 
@@ -4728,30 +4730,23 @@ function renderAdminPlayers(ac){
     btn.addEventListener('click',async function(){
       var pl=btn.dataset.player;
       if(!await confirmDanger('Permanently delete the account for '+pl+' and remove them from every team, role and rep list?',{title:'Delete account',confirmLabel:'Delete account',requireTyped:'DELETE'})) return;
-      var r1=await sb.from('admin_roles').delete().eq('player_name',pl);
-      if(r1.error){ toast('Error: '+r1.error.message); return; }
-      ADMIN_ROLES=ADMIN_ROLES.filter(function(x){ return x.player_name!==pl; });
-      var r2=await sb.from('alliance_reps').delete().eq('player_name',pl);
-      if(r2.error){ toast('Error: '+r2.error.message); return; }
-      ALLIANCE_REPS=ALLIANCE_REPS.filter(function(x){ return x.player_name!==pl; });
-      var r5=await sb.from('id_change_requests').delete().eq('player_name',pl);
-      if(r5.error){ toast('Error: '+r5.error.message); return; }
-      ID_REQUESTS=ID_REQUESTS.filter(function(x){ return x.player_name!==pl; });
-      var r6=await sb.from('push_subscriptions').delete().eq('player_name',pl);
-      if(r6.error){ toast('Error: '+r6.error.message); return; }
-      var r7=await sb.from('war_team_members').delete().eq('player_name',pl);
-      if(r7.error){ toast('Error: '+r7.error.message); return; }
-      WAR_MEMBERS=WAR_MEMBERS.filter(function(x){ return x.player_name!==pl; });
-      var r8=await sb.from('cj_team_members').delete().eq('player_name',pl);
-      if(r8.error){ toast('Error: '+r8.error.message); return; }
-      CJ_MEMBERS=CJ_MEMBERS.filter(function(x){ return x.player_name!==pl; });
-      await sb.from('rally_timer_state').delete().eq('player_name',pl); // non-fatal: a leftover list is harmless
-      var r3=await sb.from('players').delete().eq('name',pl);
-      if(r3.error){ toast('Error: '+r3.error.message); return; }
-      ALL_PLAYERS=ALL_PLAYERS.filter(function(p){ return p.name!==pl; });
-      toast(pl+' deleted'); render();
+      if(await deletePlayerAccount(pl)){ toast(pl+' deleted'); render(); }
     });
   });
+}
+
+// Deletes an account and every row naming it in one server call
+// (admin_delete_player, rls-step39), then drops it from local state.
+async function deletePlayerAccount(pl){
+  var r=await sb.rpc('admin_delete_player',{target:pl});
+  if(r.error){ toast('Error ('+pl+'): '+r.error.message); return false; }
+  ADMIN_ROLES=ADMIN_ROLES.filter(function(x){ return x.player_name!==pl; });
+  ALLIANCE_REPS=ALLIANCE_REPS.filter(function(x){ return x.player_name!==pl; });
+  ID_REQUESTS=ID_REQUESTS.filter(function(x){ return x.player_name!==pl; });
+  WAR_MEMBERS=WAR_MEMBERS.filter(function(x){ return x.player_name!==pl; });
+  CJ_MEMBERS=CJ_MEMBERS.filter(function(x){ return x.player_name!==pl; });
+  ALL_PLAYERS=ALL_PLAYERS.filter(function(p){ return p.name!==pl; });
+  return true;
 }
 
 // ── ROLES TAB ────────────────────────────────────────────
@@ -4770,7 +4765,7 @@ var ROLE_LIST=[
   {role:'library_admin',    icon:'library',    color:'#c4a876', short:'Views & edits the Library'}
 ];
 function renderAdminRoles(ac){
-  if(!isSuperAdmin(SESSION.name)){
+  if(!isChief(SESSION.name)){
     ac.innerHTML='<div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div>';
     return;
   }
@@ -4780,8 +4775,14 @@ function renderAdminRoles(ac){
   if(!window._roleDraft||window._roleDraft.player!==who) window._roleDraft={player:who,roles:new Set(getRoles(who))};
   var draft=window._roleDraft.roles;
   var have=getRoles(who);
-  var adds=ROLE_LIST.filter(function(x){ return draft.has(x.role)&&have.indexOf(x.role)<0; }).map(function(x){ return x.role; });
-  var dels=ROLE_LIST.filter(function(x){ return !draft.has(x.role)&&have.indexOf(x.role)>=0; }).map(function(x){ return x.role; });
+  // Roles this admin may see here: a deputy only the four it can give;
+  // Deputy Admin itself only for the owner.
+  var me=SESSION.name;
+  var roleList=(me===ADMIN_NAME?[{role:'deputy_admin',icon:'roles',color:'#e3bc6a',short:'Runs Rotation, Transfer, Ministers, Presidency & Rules; manages members'}]:[])
+    .concat(ROLE_LIST.filter(function(x){ return isSuperAdmin(me)||DEPUTY_ROLES.indexOf(x.role)>=0; }));
+  var adds=roleList.filter(function(x){ return draft.has(x.role)&&have.indexOf(x.role)<0; }).map(function(x){ return x.role; });
+  var dels=roleList.filter(function(x){ return !draft.has(x.role)&&have.indexOf(x.role)>=0; }).map(function(x){ return x.role; });
+  var lockedWho=!!who&&!roleList.some(function(x){ return canWriteRole(me,x.role,who); });
   var changes=adds.length+dels.length;
 
   var pickerHtml=
@@ -4792,12 +4793,14 @@ function renderAdminRoles(ac){
     '</div>';
   var listHtml=!who?
     '<div class="group"><div class="row" style="cursor:default;"><span class="row-text"><span class="row-sub">Pick a player to see their roles and switch them on or off.</span></span></div></div>':
-    '<div class="group">'+ROLE_LIST.map(function(x){
+    (lockedWho?'<div style="font-size:12px;color:var(--t2);line-height:1.5;margin:0 2px 10px;">'+escHtml(who)+' holds a role you cannot change, so only '+ADMIN_NAME+' can edit their roles.</div>':'')+
+    '<div class="group">'+roleList.map(function(x){
       var on=draft.has(x.role), changed=on!==(have.indexOf(x.role)>=0);
-      return '<label class="row role-row" style="cursor:pointer;">'+iconTile(x.icon,x.color)+
+      var can=canWriteRole(me,x.role,who);
+      return '<label class="row role-row" style="cursor:'+(can?'pointer':'default')+';'+(can?'':'opacity:.5;')+'">'+iconTile(x.icon,x.color)+
         '<span class="row-text"><span class="row-title">'+escHtml(ROLE_INFO[x.role].label)+(changed?'<span class="role-chg">'+(on?'will add':'will remove')+'</span>':'')+'</span>'+
           '<span class="row-sub">'+x.short+'</span></span>'+
-        '<input type="checkbox" class="sw role-sw" data-role="'+x.role+'"'+(on?' checked':'')+' aria-label="'+escHtml(ROLE_INFO[x.role].label)+'">'+
+        '<input type="checkbox" class="sw role-sw" data-role="'+x.role+'"'+(on?' checked':'')+(can?'':' disabled')+' aria-label="'+escHtml(ROLE_INFO[x.role].label)+'">'+
       '</label>';
     }).join('')+'</div>'+
     '<div style="display:flex;gap:8px;margin-top:12px;">'+
@@ -4863,7 +4866,7 @@ function renderAdminRoles(ac){
 
 // ── STATS TAB ────────────────────────────────────────────
 function renderAdminStats(ac){
-  if(!isSuperAdmin(SESSION.name)){
+  if(!isChief(SESSION.name)){
     ac.innerHTML='<div class="empty"><div class="empty-icon">🔒</div><p>Access denied.</p></div>';
     return;
   }
@@ -5160,13 +5163,13 @@ function renderRotationGuideContent(rc){
       guideStep('•','While both of an alliance\'s last week Forts are free, both show as <strong>auto</strong> (auto-signed) and alliances picking earlier can still take one. The other one is then <strong>reserved</strong> for it until its turn.')+
       guideStep('•','On its turn the alliance chooses which of last week\'s Forts auto-registers, then picks 1 new Fort. With no Fort last week, it picks 1 Fort.'):'')+
     '<div style="background:rgba(201,151,75,.08);border:1px solid rgba(201,151,75,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#c9b48a;">💡 Selections are only open on the scheduled window (see the countdown banner) unless an admin force-opens it.</div>';
-  if(isStrongholdAdmin(SESSION.name)||isSuperAdmin(SESSION.name)){
+  if(isStrongholdAdmin(SESSION.name)||isChief(SESSION.name)){
     html+=guideSection('As a Stronghold Admin, in the Admin tab you can:','var(--green)');
     html+=guideStep('•','Add or remove <strong>Alliance Representatives</strong>.');
     html+=guideStep('•','Edit the <strong>weekly rewards</strong> shown for each Stronghold/Fort slot.');
   }
-  if(isSuperAdmin(SESSION.name)){
-    html+=guideSection('Super Admin only','var(--gold)');
+  if(isChief(SESSION.name)){
+    html+=guideSection('Super Admin & Deputy Admin','var(--gold)');
     html+=guideStep('•','<strong>Rotation rules</strong>: switch to Top 6 from a chosen week, or go <strong>Back to Classic</strong> at any time. Classic brings back the Top 4 / Bot 5 list from before the switch.');
     if(g6) html+=guideStep('•','<strong>This month\'s list</strong>: set #1 to #6 from the final prep ranking in one go. The rest move to <strong>Not in the list</strong> and keep their reps and colours.');
     html+=guideStep('•','Reorder alliances between '+(g6?'SH / Fort alliances':'Top 4 / Bot 5')+', rename/add/remove alliances.');
@@ -5181,8 +5184,8 @@ function renderRulesGuideContent(rc){
     guideSection('How it works')+
     guideStep(1,'State Rules lists every rule topic of State 2901. Tap a topic to read it in full, and <strong>← Back</strong> to return to the list.')+
     guideStep(2,'The same rules are also visible before signing in, from <strong>View State Rules</strong> on the login screen.');
-  if(isSuperAdmin(SESSION.name)){
-    html+=guideSection('Super Admin only','var(--gold)');
+  if(isChief(SESSION.name)){
+    html+=guideSection('Super Admin & Deputy Admin','var(--gold)');
     html+=guideStep('•','In the <strong>Admin</strong> tab you can add, edit, reorder and delete topics. Changes show for everyone right away.');
   }
   rc.innerHTML=html;
@@ -5267,8 +5270,8 @@ function renderPresidencyGuideContent(rc){
     html+=guideStep('•','<strong>Add past record</strong> to enter history. Past records never change the queue.');
     html+=guideStep('•','Reorder, add or remove alliances in each queue, and edit records from History.');
   }
-  if(isSuperAdmin(SESSION.name)){
-    html+=guideSection('Super Admin only','var(--gold)');
+  if(isChief(SESSION.name)){
+    html+=guideSection('Super Admin & Deputy Admin','var(--gold)');
     html+=guideStep('•','Delete records.');
     html+=guideStep('•','Every change is recorded in <strong>Admin Panel › Logs</strong>: who made it, when, and the before and after values. It is written by the database, so it cannot be skipped or edited from the app.');
   }
@@ -5801,7 +5804,7 @@ function renderAdminMinisters(ac){
     });
     return;
   }
-  var isSup=isSuperAdmin(SESSION.name);
+  var isSup=isChief(SESSION.name);
   var views=[['apps','Apps'],['schedule','Schedule'],['ids','IDs'],['rank','Rank']];
   if(isSup) views.push(['setup','Setup']);
   if(MIN_ADMIN_VIEW==='setup'&&!isSup) MIN_ADMIN_VIEW='apps';
@@ -5860,7 +5863,7 @@ function renderMinApps(el,rerender){
   el.innerHTML=
     (minIsOpen()?'':'<div class="card" style="padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--gold);">'+
       (MIN_CFG&&MIN_CFG.status==='hidden'?'Module is hidden: players can\'t see it.':MIN_CFG&&MIN_CFG.status==='open'?'Applications are closed until the start date is set.':'Applications are closed: players can see free times but can\'t apply.')+
-      (isSuperAdmin(SESSION.name)?' Change it in Setup.':'')+'</div>')+
+      (isChief(SESSION.name)?' Change it in Setup.':'')+'</div>')+
     '<div style="display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;">'+filters.map(function(f){
       var on=MIN_ADMIN_FILTER===f[0];
       var c=f[0]==='all'?MIN_APPS.length:counts[f[0]];
@@ -5951,7 +5954,7 @@ function minAppCardHtml(a){
         }).join('')+
       '</div>';
     }).join('')+
-    (isSuperAdmin(SESSION.name)?(function(){
+    (isChief(SESSION.name)?(function(){
       var rep=minTroopFor(a.id);
       return '<div style="font-size:11px;color:'+(rep?'var(--t)':'var(--t3)')+';margin:-4px 0 8px;font-variant-numeric:tabular-nums;">🪖 '+(rep?minTroopLine(rep):'No troop levels')+'</div>';
     })():'')+
@@ -5964,7 +5967,7 @@ function minAppCardHtml(a){
       (st==='rejected'?
         '<button class="btn btn-g btn-sm min-restore" data-id="'+a.id+'">↩ Restore</button>':
         '<button class="btn btn-g btn-sm min-reject" data-id="'+a.id+'">✕ Reject</button>')+
-      (isSuperAdmin(SESSION.name)?'<button class="btn btn-d btn-sm min-del" data-id="'+a.id+'" style="margin-left:auto;">🗑</button>':'')+
+      (isChief(SESSION.name)?'<button class="btn btn-d btn-sm min-del" data-id="'+a.id+'" style="margin-left:auto;">🗑</button>':'')+
     '</div>'+
   '</div>';
 }
@@ -6035,7 +6038,7 @@ function renderMinAppList(el,rerender){
   });
   el.querySelectorAll('.min-del').forEach(function(b){
     b.addEventListener('click',async function(){
-      var a=minAppById(b.dataset.id); if(!a||!isSuperAdmin(SESSION.name)) return;
+      var a=minAppById(b.dataset.id); if(!a||!isChief(SESSION.name)) return;
       if(!await confirmDanger('Permanently delete '+a.player_name+'\'s application? Any assigned times will be freed.',{title:'Delete application',confirmLabel:'Delete'})) return;
       if(!await minClearAssignments(a.id)) return;
       var r=await sb.from('minister_applications').delete().eq('id',a.id).select();
@@ -6132,7 +6135,7 @@ async function minUnassign(pos,slot,rerender){
 function openMinAdminForm(app,rerender){
   if(!isMinisterAdmin(SESSION.name)) return;
   var formBody=null;
-  var isSup=isSuperAdmin(SESSION.name);
+  var isSup=isChief(SESSION.name);
   var rep=app?minTroopFor(app.id):null;
   openModal({
     title:app?'Edit application':'Add entry',
@@ -6294,7 +6297,7 @@ function renderMinTroops(el){
     byPlayer[r.player_id].push(r);
   });
   var dt=function(s){ return new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}); };
-  var isSup=isSuperAdmin(SESSION.name);
+  var isSup=isChief(SESSION.name);
   // Alliance groups by each player's latest report, so a player who switched alliance moves with it
   var groupOf=function(id){ return byPlayer[id][0].alliance||'__none'; };
   var counts={};
@@ -6639,12 +6642,12 @@ function renderMinisterGuideContent(rc){
       guideStep(7,'<strong>+ Add entry</strong> adds an application yourself. <strong>Schedule</strong> shows the full timetable with names, tap a name to unassign. <strong>📋 Copy schedule</strong> copies every assigned time, <strong>📋 Day X free</strong> copies only that day\'s free times, one per line, to post in chat.')+
       guideStep(8,'<strong>IDs</strong>: pick the day, tap 📋 to copy a player\'s ID for in-game assignment. Copied rows get a ✓, <strong>Clear marks</strong> resets that day. Empty times show as red dashed <strong>⚠ Empty</strong> rows in their place, the top line counts them, and a red dot on a day button means that day still has empty times.');
   }
-  if(SESSION&&isSuperAdmin(SESSION.name)){
+  if(SESSION&&isChief(SESSION.name)){
     html+=
-      guideSection('Super admin only','#e3bc6a')+
+      guideSection('Super Admin & Deputy Admin','#e3bc6a')+
       guideStep(1,'<strong>Setup › Module status</strong>: <strong>Open</strong> = players can apply. <strong>Closed</strong> = players still see free/taken times but can\'t apply. <strong>Hidden</strong> = the button and home card disappear for everyone.')+
       guideStep(2,'Set the <strong>Prep Day 1 date</strong> and the <strong>second VP day</strong> (Day 2 or Day 5). Open needs a date.')+
-      guideStep(3,'Deleting applications and <strong>New SvS</strong> (clears everything and hides the module) are super admin only.')+
+      guideStep(3,'Deleting applications and <strong>New SvS</strong> (clears everything and hides the module) are for the Super Admin and Deputy Admin only.')+
       guideStep(4,'Give the <strong>Minister Apps Admin</strong> role in Admin Panel › Roles to let someone assign times for you.')+
       guideStep(5,'Every application also saves the player\'s troop levels. See them in <strong>Admin Panel › Troops</strong>.');
   }
@@ -6661,9 +6664,9 @@ function renderTroopsGuideContent(rc){
     guideStep(3,'<strong>Search</strong> by name or Player ID. <strong>↻</strong> loads new reports. <strong>⬇ CSV</strong> exports the reports shown for a spreadsheet.')+
     guideStep(4,'Tap an alliance above the list to show only its members. A player is grouped by the alliance in their latest application. <strong>No alliance</strong> = reports from before the alliance question was added.')+
     guideStep(5,'This list is view only. Troop levels cannot be edited or deleted here.');
-  if(SESSION&&isSuperAdmin(SESSION.name)){
+  if(SESSION&&isChief(SESSION.name)){
     html+=
-      guideSection('Super admin only','#e3bc6a')+
+      guideSection('Super Admin & Deputy Admin','#e3bc6a')+
       guideStep(1,'Give the <strong>Troops Viewer</strong> role in Admin Panel › Roles to let someone see this list. They get this tab only, not minister applications.')+
       guideStep(2,'Use the <strong>Alliance</strong> menu on a card to set or fix a player\'s alliance, for example on older reports. Only you can change it.');
   }
@@ -6786,7 +6789,7 @@ function inlineFormat(t){
 }
 
 function renderRulesApp(app){
-  var isSuper = isSuperAdmin(SESSION.name);
+  var isSuper = isChief(SESSION.name);
   var tabs = [
     {id:'board', icon:'📜', label:'Rules'}
   ];
@@ -6816,7 +6819,7 @@ function renderRulesApp(app){
 
 function renderRulesContent(){
   var el = document.getElementById('rulesContent'); if(!el) return;
-  var isSuper = isSuperAdmin(SESSION.name);
+  var isSuper = isChief(SESSION.name);
   if(RULES_TAB==='board') renderRulesBoard(el);
   if(RULES_TAB==='admin' && isSuper) renderRulesAdmin(el);
 }
@@ -6848,7 +6851,7 @@ function renderRulesBoard(el){
     el.innerHTML =
       '<div class="rules-empty">'+
         '<div class="rules-empty-icon">📜</div>'+
-        '<div class="rules-empty-text">No rules topics yet.<br>'+(isSuperAdmin(SESSION.name)?'Add some from the Admin tab.':'Check back later.')+'</div>'+
+        '<div class="rules-empty-text">No rules topics yet.<br>'+(isChief(SESSION.name)?'Add some from the Admin tab.':'Check back later.')+'</div>'+
       '</div>';
     return;
   }
@@ -9511,7 +9514,7 @@ async function presSaveQueue(type,arr){
 }
 
 function renderPresidencyApp(app){
-  var isAdm=isPresidencyAdmin(SESSION.name), isSup=isSuperAdmin(SESSION.name);
+  var isAdm=isPresidencyAdmin(SESSION.name), isSup=isChief(SESSION.name);
   if(PRES_TAB==='manage'&&!isAdm) PRES_TAB='board';
   if(PRES_TAB==='log') PRES_TAB='board'; // log moved to Admin Panel > Logs
 
@@ -9605,7 +9608,7 @@ function renderPresBoard(el){
 }
 
 function renderPresHistory(el){
-  var isAdm=isPresidencyAdmin(SESSION.name), isSup=isSuperAdmin(SESSION.name);
+  var isAdm=isPresidencyAdmin(SESSION.name), isSup=isChief(SESSION.name);
   var recs=presSortedRecords().filter(function(r){ return PRES_FILTER==='all'||r.type===PRES_FILTER; });
   var filters=[['all','All'],['sfc','SFC'],['supreme','Supreme']];
   var badge=function(txt,col){ return '<span style="font-size:9px;font-weight:800;padding:2px 6px;border-radius:6px;margin-left:4px;color:'+col+';border:1px solid '+col+';opacity:.85;">'+txt+'</span>'; };
@@ -9641,7 +9644,7 @@ function renderPresHistory(el){
   });
   el.querySelectorAll('.pres-del').forEach(function(b){
     b.addEventListener('click',async function(){
-      if(!isSuperAdmin(SESSION.name)) return;
+      if(!isChief(SESSION.name)) return;
       var rec=PRES_RECORDS.find(function(x){ return String(x.id)===b.dataset.id; }); if(!rec) return;
       var ok=await confirmDanger('Delete the '+PRES_TYPE_LABEL[rec.type]+' record of '+presFmtDate(rec.event_date)+'? The rotation order is not changed. The deletion is kept in the audit log.',{title:'Delete record',confirmLabel:'Delete',requireTyped:'DELETE'});
       if(!ok) return;
