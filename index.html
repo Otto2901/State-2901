@@ -2444,10 +2444,38 @@ async function revokeRole(playerName, role){
 var TOP4 = ['HUM','SEA','FAL','BST'];
 var BOT5 = ['WLF','LHC','DND','FAM','CHB'];
 var ALL_ALLIANCES = ['HUM','SEA','FAL','BST','WLF','LHC','DND','FAM','CHB'];
-function getAllAlliances(){ 
+// Every alliance in the state: the selection list plus the bench. Other
+// modules use this, so a benched alliance never disappears from them.
+function getAllAlliances(){
   if(!ROT_STATE) return ALL_ALLIANCES;
-  return (ROT_STATE.top4_order||TOP4).concat(ROT_STATE.bot5_order||BOT5); 
+  var list=getRotList();
+  return list.concat(getBench().filter(function(a){ return list.indexOf(a)<0; }));
 }
+// Alliances that take part in this week's selection, in pick order.
+function getRotList(){
+  if(!ROT_STATE) return ALL_ALLIANCES;
+  return (ROT_STATE.top4_order||TOP4).concat(ROT_STATE.bot5_order||BOT5);
+}
+// Alliances left out of this month's Top 6 list. They keep reps and colours.
+function getBench(){
+  return ROT_STATE&&Array.isArray(ROT_STATE.bench_order)?ROT_STATE.bench_order:[];
+}
+// Rule mode. Empty means Classic, today's rules. Top 6 starts on rules.from,
+// a week_start date; "Back to Classic" in Admin restores rules.classic.
+function getRotRules(){
+  var r=ROT_STATE&&ROT_STATE.rot_rules;
+  return r&&typeof r==='object'&&r.mode?r:{mode:'classic'};
+}
+// Agreed switch week for Top 6, used as the default start in Admin.
+var TOP6_DEFAULT_FROM='2026-12-07';
+function isTop6Scheduled(){ return getRotRules().mode==='top6'; }
+function isTop6Rules(){
+  var r=getRotRules();
+  if(r.mode!=='top6'||!ROT_STATE) return false;
+  return !r.from||ROT_STATE.week_start.slice(0,10)>=r.from;
+}
+// Columns from rls-step38. Only sent once they exist, so older data keeps working.
+function rotHasTop6Cols(){ return !!ROT_STATE&&('bench_order' in ROT_STATE)&&('rot_rules' in ROT_STATE); }
 // Hard-coded fallback only — rows from the alliance_colors table (loaded in
 // loadAll) override and extend this at runtime. Editable per-alliance in
 // Rotation Admin; rename / add / delete keep the DB row in sync.
@@ -2500,7 +2528,7 @@ function getCurrentWeekSels(){
 // auto-registration on the SH it held last week, so that SH is reserved for it.
 function getSvsWinner(){
   var w=ROT_STATE&&ROT_STATE.svs_winner;
-  return w&&getAllAlliances().includes(w)?w:null;
+  return w&&getRotList().includes(w)?w:null;
 }
 function getPrevWeekSel(al){
   if(!ROT_STATE) return null;
@@ -2555,6 +2583,30 @@ function selTakenMaps(sels){
   });
   return {sh:sh,ft:ft};
 }
+// Top 6 Forts: every alliance holds 2. Its last week Forts are its auto
+// candidates, same idea as the winner's SH. Both free: both tagged
+// auto-signed and open to others. One taken: the last one is held for it.
+function getPrevForts(al){
+  var p=getPrevWeekSel(al); if(!p) return [];
+  return [p.fort,p.fort2].filter(function(n){ return n>=1&&n<=12; });
+}
+function getFortAutoCandidates(al,sels){
+  sels=sels||getCurrentWeekSels();
+  if(sels.some(function(s){ return s.alliance===al; })) return [];
+  var taken=selTakenMaps(sels).ft;
+  return getPrevForts(al).filter(function(n){ return !taken[n]; }).slice(0,2);
+}
+function getFortHolds(){
+  var reserved={}, tag={};
+  if(!isTop6Rules()) return {reserved:reserved,tag:tag};
+  var sels=getCurrentWeekSels();
+  getRotList().forEach(function(al){
+    var c=getFortAutoCandidates(al,sels);
+    if(c.length===1) reserved[c[0]]=al;
+    else c.forEach(function(n){ tag[n]=al; });
+  });
+  return {reserved:reserved,tag:tag};
+}
 function selPicksText(s){
   var shs=[s.stronghold,s.stronghold2].filter(Boolean).map(function(n){ return 'SH'+n; }).join(' + ');
   var fts=[s.fort,s.fort2].filter(Boolean).map(function(n){ return 'F'+n; }).join(' + ');
@@ -2578,7 +2630,7 @@ function getReward(type,num){
 
 function allSelsDone(){
   var sels=getCurrentWeekSels();
-  return sels.length>=getAllAlliances().length;
+  return sels.length>=getRotList().length;
 }
 
 // -- RENDER ROTATION APP ---------------------------------
@@ -2634,6 +2686,7 @@ function renderRotBoard(rc){
   // Build taken maps
   var tm=selTakenMaps(sels), takenSH=tm.sh, takenFT=tm.ft;
   var winner=getSvsWinner(), reservedSH=getWinnerReservedSH(), autoTagSH=getWinnerAutoTagSH();
+  var top6=isTop6Rules(), ftHolds=getFortHolds();
 
   // Summary card: window status + whose turn it is, in one place.
   var winStatus = getSelectionWindowStatus();
@@ -2684,9 +2737,14 @@ function renderRotBoard(rc){
     var fcls=(fally?'rot-loc-taken':(done?'rot-loc-open':'rot-loc-free'))+' rot-loc-ft';
     var fcolor=fally?(ALLIANCE_COLORS[fally]||'var(--ac)'):(done?'var(--green)':'var(--t2)');
     var fadminBtn=canAdminBoard&&fally?'<button class="del-sel-btn" data-alliance="'+fally+'" style="background:none;border:none;color:var(--red);font-size:11px;cursor:pointer;margin-top:4px;">✕ Remove</button>':'';
+    var fRes=!fally&&ftHolds.reserved[j], fTag=!fally&&ftHolds.tag[j];
+    if(fRes) fcls='rot-loc-taken rot-loc-ft';
     ftHtml+='<div class="rot-loc '+fcls+'">'+
       '<div class="rot-loc-name">F'+j+'</div>'+
-      (fally?'<div class="rot-loc-alliance" style="color:'+fcolor+';">'+fally+'</div>':(done?'<div class="rot-loc-alliance" style="color:var(--green);">FREE</div>':'<div class="rot-loc-alliance rot-loc-avail">Available</div>'))+
+      (fally?'<div class="rot-loc-alliance" style="color:'+fcolor+';">'+fally+'</div>':
+        fRes?'<div class="rot-loc-alliance" style="color:'+(ALLIANCE_COLORS[fRes]||'var(--ac)')+';">'+fRes+' · reserved</div>':
+        fTag?'<div class="rot-loc-alliance" style="color:'+(ALLIANCE_COLORS[fTag]||'var(--ac)')+';">'+fTag+' · auto</div>':
+        (done?'<div class="rot-loc-alliance" style="color:var(--green);">FREE</div>':'<div class="rot-loc-alliance rot-loc-avail">Available</div>'))+
       (freward?'<div class="rot-loc-reward">'+freward+'</div>':'')+
       fadminBtn+
     '</div>';
@@ -2699,11 +2757,11 @@ function renderRotBoard(rc){
     var isCurrent=ally===currentTurn;
     var color=ALLIANCE_COLORS[ally]||'var(--ac)';
     var status=sel?'<span class="ord-st done">✓ Done</span>':(isCurrent?'<span class="ord-st">Selecting…</span>':'<span class="ord-st">Waiting</span>');
-    var isTop=idx<4;
+    var isTop=idx<ro.top4.length;
     orderHtml+='<div class="ord-row'+(isCurrent?' now':'')+'">'+
       '<span class="ord-n">'+(idx+1)+'</span>'+
       '<span class="ord-tag" style="color:'+color+';">'+ally+'</span>'+
-      '<span class="ord-kind">'+(ally===winner?'🏆 2 SH + 2 Fort':isTop?'SH + Fort':'Fort only')+'</span>'+
+      '<span class="ord-kind">'+(ally===winner?'🏆 2 SH + 2 Fort':top6?(isTop?'SH + 2 Fort':'2 Forts'):isTop?'SH + Fort':'Fort only')+'</span>'+
       status+
     '</div>';
   });
@@ -2754,7 +2812,7 @@ function renderRotBoard(rc){
   ALLIANCE_REPS.forEach(function(r){ if(!repsByAl[r.alliance]) repsByAl[r.alliance]=[]; repsByAl[r.alliance].push(r.player_name); });
   var repsHtml='<div class="glabel">Alliance representatives</div>'+
     '<div class="group">'+
-    getAllAlliances().map(function(al){
+    getRotList().map(function(al){
       var reps=repsByAl[al]||[];
       var color=ALLIANCE_COLORS[al]||'var(--ac)';
       return '<div class="rep-row"><span class="rep-tag" style="color:'+color+';">'+al+'</span>'+
@@ -2840,7 +2898,7 @@ function renderRotSelect(rc){
       '<div class="card">'+
         '<div style="font-family:var(--serif);font-size:15px;color:var(--gold);margin-bottom:14px;">👑 Select on behalf of:</div>'+
         '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">'+
-        getAllAlliances().map(function(al){
+        getRotList().map(function(al){
           var done=doneSels.includes(al);
           var color=ALLIANCE_COLORS[al]||'var(--ac)';
           return '<button class="tog" data-al="'+al+'" style="border-color:'+(done?'color-mix(in srgb,var(--green) 30%,transparent)':'rgba(196,155,92,.22)')+';color:'+(done?'var(--green)':color)+';opacity:'+(done?'0.6':'1')+';">'+
@@ -2914,7 +2972,7 @@ function renderRotSelect(rc){
       '<div style="font-family:var(--serif);font-size:16px;color:var(--gold);margin-bottom:8px;">Not Your Turn Yet</div>'+
       '<div style="font-size:13px;color:var(--t2);margin-bottom:8px;">Currently: <strong style="color:'+(ALLIANCE_COLORS[currentTurn]||'var(--gold)')+';">'+currentTurn+'</strong> is selecting.<br>Your position: <strong style="color:var(--ac);">#'+(pos+1)+'</strong></div>'+
       '<div style="font-size:10px;color:#6b5a42;margin-top:12px;padding:8px;background:rgba(18,13,8,.42);border-radius:8px;">'+
-        'Your alliance: '+myAlliance+' · Turn: '+currentTurn+' · Done: '+sels.length+'/9'+
+        'Your alliance: '+myAlliance+' · Turn: '+currentTurn+' · Done: '+sels.length+'/'+getRotList().length+
       '</div>'+
     '</div>';
     return;
@@ -2935,14 +2993,25 @@ function renderRotSelect(rc){
   var fixedAutos=override?override.filter(function(n){ return !takenSH[n]; }):(autoOpts.length===1?autoOpts:[]);
   var choiceOpts=!override&&autoOpts.length===2?autoOpts:[];
   var autoCount=fixedAutos.length||(choiceOpts.length?1:0);
-  var maxFT=isWinner?2:1;
+  // Top 6: each alliance keeps 1 of last week's Forts and picks 1 new one.
+  var top6=isTop6Rules();
+  var ftHolds=getFortHolds();
+  var ftCand=top6?getFortAutoCandidates(myAlliance,sels):[];
+  var fixedAutoFT=ftCand.length===1?ftCand:[];
+  var choiceFT=ftCand.length===2?ftCand:[];
+  // Other alliances' held Forts are locked; their auto-signed pairs stay open.
+  var lockedFT={}, tagFT={};
+  Object.keys(ftHolds.reserved).forEach(function(n){ if(ftHolds.reserved[n]!==myAlliance) lockedFT[n]=ftHolds.reserved[n]; });
+  Object.keys(ftHolds.tag).forEach(function(n){ if(ftHolds.tag[n]!==myAlliance) tagFT[n]=ftHolds.tag[n]; });
+  var maxFT=top6?1:isWinner?2:1;
   var shCount=!canSH?0:isWinner?autoCount+(autoCount<2?1:0):1;
 
   // Persist picks across renders using window vars
-  if(window._rotSelAlliance!==myAlliance){ window._rotSelSH=null; window._rotSelFTs=[]; window._rotAutoSH=null; window._rotSelAlliance=myAlliance; }
+  if(window._rotSelAlliance!==myAlliance){ window._rotSelSH=null; window._rotSelFTs=[]; window._rotAutoSH=null; window._rotAutoFT=null; window._rotSelAlliance=myAlliance; }
   if(choiceOpts.indexOf(window._rotAutoSH)<0) window._rotAutoSH=null;
+  if(choiceFT.indexOf(window._rotAutoFT)<0) window._rotAutoFT=null;
   if(window._rotSelSH&&(takenSH[window._rotSelSH]||reservedSH.indexOf(window._rotSelSH)>=0||fixedAutos.indexOf(window._rotSelSH)>=0||window._rotSelSH===window._rotAutoSH)) window._rotSelSH=null;
-  window._rotSelFTs=(window._rotSelFTs||[]).filter(function(n){ return !takenFT[n]; }).slice(0,maxFT);
+  window._rotSelFTs=(window._rotSelFTs||[]).filter(function(n){ return !takenFT[n]&&!lockedFT[n]&&fixedAutoFT.indexOf(n)<0&&n!==window._rotAutoFT; }).slice(0,maxFT);
 
   var hint='';
   if(isWinner){
@@ -2954,6 +3023,13 @@ function renderRotSelect(rc){
       '🏆 SvS winner: no Stronghold last week, so no auto-registration. Pick 1 Stronghold and 2 Forts.';
   } else if(canSH&&autoTagSH.length===2){
     hint='SH '+autoTagSH[0]+' and SH '+autoTagSH[1]+' are '+winner+'’s auto-signed Strongholds. You can take one; the other then stays with '+winner+'.';
+  }
+  var ftHint='';
+  if(top6){
+    ftHint=fixedAutoFT.length?'Fort '+fixedAutoFT[0]+' auto-registers from last week. Pick 1 more Fort.':
+      choiceFT.length?'You held Fort '+choiceFT[0]+' and Fort '+choiceFT[1]+' last week. Choose which one auto-registers this week, then pick 1 more Fort.':
+      'No Fort last week, so no auto-registration. Pick 1 Fort.';
+    if(Object.keys(tagFT).length) ftHint+=' Forts marked “auto” are another alliance’s auto-signed Forts from last week. You can take one; the other then stays with that alliance.';
   }
 
   function paint(){
@@ -3019,23 +3095,48 @@ function renderRotSelect(rc){
       shPickerHtml+='</div>';
     }
 
+    // Fort auto-registration (Top 6): fixed, or chosen from last week's two
+    var autoFT=fixedAutoFT.length?fixedAutoFT[0]:window._rotAutoFT;
+    var needAutoFtChoice=choiceFT.length===2&&!autoFT;
+    var autoFtHtml='';
+    if(choiceFT.length===2){
+      autoFtHtml='<div class="glabel" style="color:var(--steel);">Auto-registered fort this week</div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">'+
+        choiceFT.map(function(n){
+          var on=autoFT===n;
+          return '<button class="tog pick-auto-ft" data-auto="'+n+'" style="border-color:'+(on?'var(--gold)':'rgba(196,155,92,.22)')+';color:'+(on?'var(--gold)':'var(--t2)')+';">Fort '+n+(on?' · Auto ✓':'')+'</button>';
+        }).join('')+
+        '</div>';
+    }
+    var freeFT=[];
+    for(var fq=1;fq<=12;fq++){ if(!takenFT[fq]&&!lockedFT[fq]&&fq!==autoFT) freeFT.push(fq); }
+    var ftRequired=freeFT.length>0;
+
     // Fort picker
-    var ftPickerHtml='<div class="glabel" style="color:var(--steel);">'+(maxFT===2?'Choose 2 forts':'Choose a fort')+'</div>'+
+    var ftPickerHtml='<div class="glabel" style="color:var(--steel);">'+(top6?(autoFT||choiceFT.length?'Choose your new fort':'Choose a fort'):maxFT===2?'Choose 2 forts':'Choose a fort')+'</div>'+
       '<div class="rot-grid-12" id="ftPicker" style="margin-bottom:16px;">';
     for(var j=1;j<=12;j++){
-      var ftaken=takenFT[j];
+      var ftaken=takenFT[j]||lockedFT[j];
       var freward=getReward('fort',j);
       if(ftaken){
         ftPickerHtml+='<div class="rot-loc rot-loc-taken rot-loc-ft">'+
           '<div class="rot-loc-name">F'+j+'</div>'+
-          '<div class="rot-loc-alliance" style="color:'+(ALLIANCE_COLORS[ftaken]||'var(--t2)')+';">'+ftaken+'</div>'+
+          '<div class="rot-loc-alliance" style="color:'+(ALLIANCE_COLORS[ftaken]||'var(--t2)')+';">'+ftaken+(takenFT[j]?'':' · reserved')+'</div>'+
+          (freward?'<div class="rot-loc-reward">'+freward+'</div>':'')+
+        '</div>';
+      } else if(top6&&j===autoFT){
+        ftPickerHtml+='<div class="rot-loc rot-loc-ft rot-loc-mine">'+
+          '<div class="rot-loc-name">F'+j+'</div>'+
+          '<div class="rot-loc-alliance" style="color:var(--gold);">Auto ✓</div>'+
           (freward?'<div class="rot-loc-reward">'+freward+'</div>':'')+
         '</div>';
       } else {
         var ftOn=fts.indexOf(j)>=0;
+        var ftTag=tagFT[j];
         ftPickerHtml+='<div class="rot-loc rot-loc-ft '+(ftOn?'rot-loc-mine':'rot-loc-free')+' pick-ft" data-ft="'+j+'">'+
           '<div class="rot-loc-name">F'+j+'</div>'+
-          '<div class="rot-loc-alliance'+(ftOn?'':' rot-loc-avail')+'" style="'+(ftOn?'color:var(--gold);':'')+'">'+(ftOn?'Selected ✓':'Tap')+'</div>'+
+          (ftTag&&!ftOn?'<div class="rot-loc-alliance" style="color:'+(ALLIANCE_COLORS[ftTag]||'var(--ac)')+';">'+ftTag+' · auto</div>':
+          '<div class="rot-loc-alliance'+(ftOn?'':' rot-loc-avail')+'" style="'+(ftOn?'color:var(--gold);':'')+'">'+(ftOn?'Selected ✓':'Tap')+'</div>')+
           (freward?'<div class="rot-loc-reward">'+freward+'</div>':'')+
         '</div>';
       }
@@ -3043,9 +3144,12 @@ function renderRotSelect(rc){
     ftPickerHtml+='</div>';
 
     var shTxt=autos.map(function(n){ return n+' (auto)'; }).concat(pickSH?[pickSH]:[]).join(' + ');
-    var preview=(canSH?'SH: '+(shTxt||'—')+' · ':'')+'Fort: '+(fts.join(' + ')||'—');
-    var ready=!needAutoChoice&&(!shRequired||pickSH)&&fts.length===maxFT;
-    var pillTxt=isWinner?'🏆 '+shCount+' SH + 2 Forts':isTop4?'SH + Fort':'Fort only';
+    var ftList=(autoFT?[autoFT+' (auto)']:[]).concat(fts);
+    var preview=(canSH?'SH: '+(shTxt||'—')+' · ':'')+'Fort: '+(ftList.join(' + ')||'—');
+    var ready=!needAutoChoice&&(!shRequired||pickSH)&&(top6?(!needAutoFtChoice&&(ftRequired?fts.length===1:!!autoFT)):fts.length===maxFT);
+    var ftTotal=top6?(ftCand.length?2:1):maxFT;
+    var pillTxt=top6?(isWinner?'🏆 '+shCount+' SH + ':isTop4?'SH + ':'')+ftTotal+' Fort'+(ftTotal>1?'s':''):
+      isWinner?'🏆 '+shCount+' SH + 2 Forts':isTop4?'SH + Fort':'Fort only';
 
     rc.innerHTML=
       (isSuperAdmin(SESSION.name)?'<button class="btn btn-g" style="margin-bottom:10px;padding:8px;font-size:12px;" id="backAlliancePick">← Change Alliance</button>':'')+
@@ -3055,13 +3159,22 @@ function renderRotSelect(rc){
         '<span class="hero-meta"><span id="selPreview"><span style="color:#f2e6d0;font-weight:700;">'+preview+'</span></span></span>'+
       '</div>'+
       (hint||noShLeft?'<div style="font-size:12px;color:var(--t2);line-height:1.5;margin:4px 2px 12px;">'+(hint||'No stronghold left this week. Pick a Fort.')+'</div>':'')+
-      autoHtml+shPickerHtml+ftPickerHtml+
+      autoHtml+shPickerHtml+
+      (ftHint?'<div style="font-size:12px;color:var(--t2);line-height:1.5;margin:4px 2px 12px;">'+ftHint+'</div>':'')+
+      autoFtHtml+ftPickerHtml+
       '<button class="btn btn-p" id="confirmSelBtn"'+(ready?'':' disabled')+'>Confirm Selection</button>';
 
     rc.querySelectorAll('.pick-auto').forEach(function(el){
       el.addEventListener('click',function(){
         window._rotAutoSH=parseInt(el.dataset.auto);
         if(window._rotSelSH===window._rotAutoSH) window._rotSelSH=null;
+        paint();
+      });
+    });
+    rc.querySelectorAll('.pick-auto-ft').forEach(function(el){
+      el.addEventListener('click',function(){
+        window._rotAutoFT=parseInt(el.dataset.auto);
+        window._rotSelFTs=window._rotSelFTs.filter(function(n){ return n!==window._rotAutoFT; });
         paint();
       });
     });
@@ -3088,13 +3201,15 @@ function renderRotSelect(rc){
       if(!ready) return;
       var sh1=autos[0]||pickSH||null, sh2=autos[1]||(autos[0]?(pickSH||null):null);
       var shLine=sh1?'Stronghold '+sh1+(autos.length?' (auto)':'')+(sh2?' + '+sh2+(autos.length===2?' (auto)':''):'')+'\n':'';
-      var confirmMsg='Lock in '+myAlliance+'’s selection:\n'+shLine+'Fort '+fts.join(' + ')+'\n\nThis can only be undone while the window is open.';
+      var confirmMsg='Lock in '+myAlliance+'’s selection:\n'+shLine+'Fort '+ftList.join(' + ')+'\n\nThis can only be undone while the window is open.';
       if(!await confirmDanger(confirmMsg,{title:'Confirm selection',confirmLabel:'Lock it in',danger:false})) return;
-      var newSel={week_start:ROT_STATE.week_start,alliance:myAlliance,fort:fts[0],confirmed:true,selected_by:SESSION.name};
+      // Top 6: fort = the auto-registered one when there is one, fort2 = the new pick.
+      var ft1=autoFT||fts[0], ft2=autoFT?fts[0]:fts[1];
+      var newSel={week_start:ROT_STATE.week_start,alliance:myAlliance,fort:ft1,confirmed:true,selected_by:SESSION.name};
       if(sh1) newSel.stronghold=sh1;
       // Only send the new columns when used, so normal picks keep working without them.
       if(sh2) newSel.stronghold2=sh2;
-      if(fts[1]) newSel.fort2=fts[1];
+      if(ft2) newSel.fort2=ft2;
       var r=await sb.from('rotation_selections').upsert(newSel,{onConflict:'week_start,alliance'}).select().single();
       if(r.error){ toast('Error: '+r.error.message); return; }
       ROT_SELS=ROT_SELS.filter(function(s){ return !(s.week_start===ROT_STATE.week_start&&s.alliance===myAlliance); });
@@ -3103,7 +3218,7 @@ function renderRotSelect(rc){
       rotNotifyEdge(getCurrentTurnAlliance());
       toast('✅ Selection confirmed!');
       window._superAdminAlliance=null;
-      window._rotSelSH=null; window._rotSelFTs=[]; window._rotAutoSH=null; window._rotSelAlliance=null;
+      window._rotSelSH=null; window._rotSelFTs=[]; window._rotAutoSH=null; window._rotAutoFT=null; window._rotSelAlliance=null;
       ROT_TAB='board'; render();
     });
   }
@@ -3164,6 +3279,7 @@ function renderRotAdmin(rc){
         '<button class="rot-act-btn move-up-al" data-al="'+al+'" data-group="'+group+'" data-idx="'+idx+'" '+(canUp?'':'disabled')+' title="Move up" style="padding:2px 5px;font-size:11px;">▲</button>'+
         '<button class="rot-act-btn move-dn-al" data-al="'+al+'" data-group="'+group+'" data-idx="'+idx+'" '+(canDown?'':'disabled')+' title="Move down" style="padding:2px 5px;font-size:11px;">▼</button>'+
         '<button class="rot-act-btn move-grp-al" data-al="'+al+'" data-group="'+group+'" title="'+(isTop?'Move to Bot 5':'Move to Top 4')+'" style="padding:2px 5px;font-size:11px;">'+(isTop?'↓':'↑')+'</button>'+
+        (isTop6Rules()?'<button class="rot-act-btn bench-al" data-al="'+al+'" title="Out of the list this month" style="padding:2px 5px;font-size:11px;">⏸</button>':'')+
         '<button class="rot-act-btn del-al" data-al="'+al+'" data-group="'+group+'" title="Remove" style="color:var(--red);padding:2px 5px;font-size:11px;">🗑</button>'+
       '</div>'+
     '</div>';
@@ -3172,6 +3288,74 @@ function renderRotAdmin(rc){
   var top4Rows=ro.top4.map(function(al,i){ return allianceRow(al,i,'top4'); }).join('');
   var bot5Rows=ro.bot5.map(function(al,i){ return allianceRow(al,i,'bot5'); }).join('');
 
+  // Rule mode: Classic or Top 6, switchable both ways.
+  var rules=getRotRules(), top6Live=isTop6Rules(), top6Sched=isTop6Scheduled();
+  var grpName={top4:top6Live?'SH alliances':'Top 4',bot5:top6Live?'Fort alliances':'Bot 5'};
+  function benchRow(al){
+    var color=ALLIANCE_COLORS[al]||'var(--ac)';
+    var hex=/^#[0-9a-fA-F]{6}$/.test(ALLIANCE_COLORS[al]||'')?ALLIANCE_COLORS[al]:'#c9974b';
+    return '<div class="rot-alliance-row" data-al="'+al+'" data-group="bench">'+
+      '<input type="color" class="al-color" data-al="'+al+'" value="'+hex+'" title="Alliance colour" style="width:24px;height:22px;padding:0;border:1px solid rgba(196,155,92,.25);border-radius:4px;background:none;cursor:pointer;flex-shrink:0;">'+
+      '<div class="al-name" style="flex:1;font-size:12px;font-weight:800;color:'+color+';min-width:0;">'+al+'</div>'+
+      '<div style="display:flex;gap:2px;flex-shrink:0;">'+
+        '<button class="rot-act-btn rename-al" data-al="'+al+'" data-group="bench" title="Rename" style="padding:2px 5px;font-size:11px;">✏️</button>'+
+        '<button class="rot-act-btn unbench-al" data-al="'+al+'" data-to="top4" title="Move to SH alliances" style="padding:2px 6px;font-size:11px;">→ SH</button>'+
+        '<button class="rot-act-btn unbench-al" data-al="'+al+'" data-to="bot5" title="Move to Fort alliances" style="padding:2px 6px;font-size:11px;">→ Fort</button>'+
+        '<button class="rot-act-btn del-al" data-al="'+al+'" data-group="bench" title="Remove" style="color:var(--red);padding:2px 5px;font-size:11px;">🗑</button>'+
+      '</div>'+
+    '</div>';
+  }
+  var benchRows=getBench().filter(function(a){ return getRotList().indexOf(a)<0; }).map(benchRow).join('');
+  function fmtWeek(d){ return new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}); }
+  var nextMon=(function(){ var d=new Date(getCurrentWeekStart()); d.setUTCDate(d.getUTCDate()+7); return d.toISOString().slice(0,10); })();
+  var fromVal=rules.from||(TOP6_DEFAULT_FROM>nextMon?TOP6_DEFAULT_FROM:nextMon);
+  var rulesHtml=!isFullAdmin?'':
+    '<div class="glabel" style="color:var(--gold);">Rotation rules<span class="glabel-n">'+
+      (top6Live?'Top 6 · since '+fmtWeek(rules.from||ROT_STATE.week_start.slice(0,10)):top6Sched?'Top 6 from '+fmtWeek(rules.from):'Classic')+'</span></div>'+
+    '<div class="panel">'+
+      '<div style="font-size:12px;color:var(--t2);line-height:1.5;margin-bottom:10px;">'+
+        (top6Sched?
+          (top6Live?'Top 6 is on.':'Classic rules run until the week of '+fmtWeek(rules.from)+', then Top 6 starts by itself.')+
+          ' Back to Classic brings back the '+((rules.classic&&rules.classic.top4.length+rules.classic.bot5.length)||'')+' alliance Top 4 / Bot 5 list from before the switch. Past selections stay.':
+          'Classic: everyone in Top 4 / Bot 5 picks every week. Top 6: only the top 6 of the final prep ranking pick, #1 to #3 SH + Fort, #4 to #6 Forts. Every alliance keeps 1 of last week’s Forts and picks 1 new one. SH rules stay the same.')+
+      '</div>'+
+      (!top6Live?'<div style="display:flex;gap:8px;align-items:center;margin-bottom:'+(top6Sched?'8px':'0')+';">'+
+        '<label style="font-size:12px;color:var(--t2);flex-shrink:0;" for="top6From">Top 6 from week of</label>'+
+        '<input type="date" class="inp" id="top6From" value="'+fromVal+'" style="flex:1;min-width:0;">'+
+        '<button class="btn btn-g btn-sm" id="top6OnBtn" style="flex-shrink:0;">'+(top6Sched?'Save':'Switch')+'</button>'+
+      '</div>':'')+
+      (top6Sched?'<button class="btn btn-d btn-sm" id="top6OffBtn" style="width:100%;">↩ Back to Classic</button>':'')+
+    '</div>';
+
+  // This month's Top 6 list, set in one go from the final prep ranking.
+  var listHtml='';
+  if(isFullAdmin&&top6Live){
+    if(!window._rotListDraft){
+      var cur6=getRotList().slice(0,6);
+      while(cur6.length<6) cur6.push('');
+      window._rotListDraft=cur6;
+    }
+    var dr=window._rotListDraft;
+    var drOk=dr.every(function(a){ return !!a; })&&new Set(dr).size===6;
+    var listOff=ro.top4.length!==3||ro.bot5.length!==3;
+    listHtml='<div class="glabel" style="color:var(--gold);">This month’s list<span class="glabel-n">Final prep ranking</span></div>'+
+      '<div class="panel">'+
+        (listOff?'<div style="font-size:12px;color:var(--orange);line-height:1.5;margin-bottom:10px;">The list is not 3 SH + 3 Fort alliances yet. Set it here.</div>':'')+
+        dr.map(function(a,i){
+          return (i===0?'<div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;">SH + Fort</div>':
+                  i===3?'<div style="font-size:11px;font-weight:800;color:var(--steel);margin:10px 0 6px;text-transform:uppercase;letter-spacing:.5px;">Forts</div>':'')+
+            '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">'+
+              '<span style="width:24px;font-size:12px;font-weight:800;color:var(--t2);flex-shrink:0;">#'+(i+1)+'</span>'+
+              '<select class="sel rot-list-sel" data-i="'+i+'" style="flex:1;"><option value="">Choose</option>'+
+                getAllAlliances().map(function(x){ return '<option value="'+x+'"'+(x===a?' selected':'')+'>'+x+'</option>'; }).join('')+
+              '</select>'+
+            '</div>';
+        }).join('')+
+        '<label style="display:flex;gap:8px;align-items:center;font-size:12px;color:var(--t2);margin:10px 0;"><input type="checkbox" id="rotListWinner" checked> Set #1 as SvS winner</label>'+
+        '<button class="btn btn-g btn-sm" id="rotListSaveBtn" style="width:100%;"'+(drOk?'':' disabled')+'>Save this month’s list</button>'+
+      '</div>';
+  }
+
   // Add new alliance row
   var addAllianceHtml=
     '<div>'+
@@ -3179,8 +3363,12 @@ function renderRotAdmin(rc){
       '<div style="display:flex;gap:6px;flex-wrap:wrap;">'+
         '<input class="inp" id="newAllianceName" placeholder="Name (e.g. NEW)" style="flex:1;min-width:80px;text-transform:uppercase;">'+
         '<select class="sel" id="newAllianceGroup" style="flex:2;min-width:120px;">'+
-          '<option value="top4">⚔️ Top 4 (SH+Fort)</option>'+
-          '<option value="bot5">🏯 Bot 5 (Fort only)</option>'+
+          (isTop6Rules()?
+            '<option value="top4">⚔️ SH alliances</option>'+
+            '<option value="bot5">🏯 Fort alliances</option>'+
+            '<option value="bench">⏸ Not in the list</option>':
+            '<option value="top4">⚔️ Top 4 (SH+Fort)</option>'+
+            '<option value="bot5">🏯 Bot 5 (Fort only)</option>')+
         '</select>'+
         '<button class="btn btn-g" id="addAllianceBtn" style="flex-shrink:0;padding:10px 16px;">Add</button>'+
       '</div>'+
@@ -3211,7 +3399,7 @@ function renderRotAdmin(rc){
       '<div style="font-size:12px;color:var(--t2);line-height:1.5;margin-bottom:10px;">Gets 2 Strongholds + 2 Forts every week until changed. The SH it held last week auto-registers, so no other alliance can pick it.</div>'+
       '<div style="display:flex;gap:8px;">'+
         '<select class="sel" id="svsWinnerSel" style="flex:1;"><option value="">None</option>'+
-          getAllAlliances().map(function(a){ return '<option value="'+a+'"'+(a===curWinner?' selected':'')+'>'+a+'</option>'; }).join('')+
+          getRotList().map(function(a){ return '<option value="'+a+'"'+(a===curWinner?' selected':'')+'>'+a+'</option>'; }).join('')+
         '</select>'+
         '<button class="btn btn-g btn-sm" id="saveSvsWinnerBtn" style="flex-shrink:0;">Save</button>'+
       '</div>'+
@@ -3242,13 +3430,17 @@ function renderRotAdmin(rc){
         '</div>';
     })():'');
   var allianceOrderHtml=!isFullAdmin?'':
-    '<div class="glabel" style="color:var(--gold);">Top 4<span class="glabel-n">Stronghold + Fort</span></div>'+
+    '<div class="glabel" style="color:var(--gold);">'+grpName.top4+'<span class="glabel-n">'+(top6Live?'SH + 2 Forts · pick order':'Stronghold + Fort')+'</span></div>'+
     '<div class="group">'+top4Rows+'</div>'+
-    '<div class="glabel" style="color:var(--steel);">Bot 5<span class="glabel-n">Fort only</span></div>'+
+    '<div class="glabel" style="color:var(--steel);">'+grpName.bot5+'<span class="glabel-n">'+(top6Live?'2 Forts · pick order':'Fort only')+'</span></div>'+
     '<div class="group">'+bot5Rows+'</div>'+
+    (benchRows?'<div class="glabel" style="color:var(--t2);">Not in the list this month<span class="glabel-n">No picks</span></div>'+
+      '<div class="group">'+benchRows+'</div>':'')+
     '<div class="panel" style="margin-top:10px;">'+addAllianceHtml+'</div>';
 
   rc.innerHTML=
+    rulesHtml+
+    listHtml+
     currentWeekHtml+
     svsWinnerHtml+
     allianceOrderHtml+
@@ -3268,6 +3460,79 @@ function renderRotAdmin(rc){
     '<button class="btn btn-p" id="saveRewardsBtn" style="margin-top:12px;">Save all rewards</button>';
 
   if(isFullAdmin){
+  async function saveRotState(upd,msg){
+    var r=await sb.from('rotation_state').update(upd).eq('id',1).select().single();
+    if(r.error){ toast('Error: '+r.error.message); return false; }
+    ROT_STATE=r.data; window._rotListDraft=null;
+    toast(msg); render(); return true;
+  }
+  var top6On=document.getElementById('top6OnBtn');
+  if(top6On) top6On.addEventListener('click',async function(){
+    if(!rotHasTop6Cols()){ toast('Run rls-step38 in Supabase first'); return; }
+    var v=document.getElementById('top6From').value;
+    if(!v){ toast('Choose a start week'); return; }
+    // Snap to the Monday of that week, the same as week_start.
+    var d=new Date(v+'T00:00:00Z'), wd=d.getUTCDay();
+    d.setUTCDate(d.getUTCDate()+(wd===0?-6:1-wd));
+    var from=d.toISOString().slice(0,10);
+    var startsNow=from<=ROT_STATE.week_start.slice(0,10);
+    if(!await confirmDanger((startsNow?'Top 6 rules start this week. ':'Top 6 rules start the week of '+fmtWeek(from)+'. Until then nothing changes. ')+
+      'The current Top 4 / Bot 5 list is saved, so Back to Classic can restore it at any time.',{title:'Top 6 rules',confirmLabel:'Save',danger:false})) return;
+    // Keep the classic list from the first switch, not a later Top 6 list.
+    var classic=rules.mode==='top6'&&rules.classic?rules.classic:{top4:ro.top4.slice(),bot5:ro.bot5.slice()};
+    await saveRotState({rot_rules:{mode:'top6',from:from,classic:classic}},'Top 6 from the week of '+fmtWeek(from));
+  });
+  var top6Off=document.getElementById('top6OffBtn');
+  if(top6Off) top6Off.addEventListener('click',async function(){
+    var c=rules.classic||{top4:ro.top4,bot5:ro.bot5};
+    var all=getAllAlliances();
+    var t=(c.top4||[]).filter(function(a){ return all.indexOf(a)>=0; });
+    var b=(c.bot5||[]).filter(function(a){ return all.indexOf(a)>=0&&t.indexOf(a)<0; });
+    // Alliances added after the switch join Bot 5.
+    all.forEach(function(a){ if(t.indexOf(a)<0&&b.indexOf(a)<0) b.push(a); });
+    if(!t.length){ t=b.splice(0,1); }
+    if(!await confirmDanger('Go back to Classic rules from this week? Top 4: '+t.join(', ')+'. Bot 5: '+b.join(', ')+'. Forts go back to 1 a week, the SvS winner 2. Past selections stay.',{title:'Back to Classic',confirmLabel:'Back to Classic'})) return;
+    await saveRotState({top4_order:t,bot5_order:b,bench_order:[],rot_rules:{mode:'classic'},updated_at:new Date().toISOString()},'↩ Classic rules restored');
+  });
+  rc.querySelectorAll('.rot-list-sel').forEach(function(s){
+    s.addEventListener('change',function(){
+      var i=+s.dataset.i, d=window._rotListDraft;
+      d.forEach(function(x,k){ if(k!==i&&x===s.value) d[k]=''; });
+      d[i]=s.value; render();
+    });
+  });
+  var listSave=document.getElementById('rotListSaveBtn');
+  if(listSave) listSave.addEventListener('click',async function(){
+    var d=window._rotListDraft.slice();
+    var setW=document.getElementById('rotListWinner').checked;
+    var picked=getCurrentWeekSels().length;
+    var out=getAllAlliances().filter(function(a){ return d.indexOf(a)<0; });
+    if(!await confirmDanger('SH + Fort: '+d.slice(0,3).join(', ')+'. Forts: '+d.slice(3).join(', ')+'.'+
+      (out.length?' Not in the list: '+out.join(', ')+'.':'')+(setW?' SvS winner: '+d[0]+'.':'')+
+      (picked?' '+picked+' alliance'+(picked>1?'s have':' has')+' already picked this week; those picks stay.':''),{title:'This month’s list',confirmLabel:'Save list',danger:false})) return;
+    var upd={top4_order:d.slice(0,3),bot5_order:d.slice(3),bench_order:out,updated_at:new Date().toISOString()};
+    if(setW&&ROT_STATE.svs_winner!==d[0]){ upd.svs_winner=d[0]; upd.svs_reserved=null; window._svsResDraft=null; }
+    else if(!setW&&ROT_STATE.svs_winner&&d.indexOf(ROT_STATE.svs_winner)<0){ upd.svs_winner=null; upd.svs_reserved=null; }
+    await saveRotState(upd,'✅ This month’s list saved');
+  });
+  rc.querySelectorAll('.bench-al').forEach(function(btn){
+    btn.addEventListener('click',async function(){
+      var al=btn.dataset.al;
+      var ex={bench_order:getBench().filter(function(a){ return a!==al; }).concat(al)};
+      if(ROT_STATE.svs_winner===al){ ex.svs_winner=null; ex.svs_reserved=null; }
+      var ok=await saveAllianceOrder(ro.top4.filter(function(a){ return a!==al; }),ro.bot5.filter(function(a){ return a!==al; }),ex);
+      if(ok){ window._rotListDraft=null; toast('⏸ '+al+' is out of the list this month'); render(); }
+    });
+  });
+  rc.querySelectorAll('.unbench-al').forEach(function(btn){
+    btn.addEventListener('click',async function(){
+      var al=btn.dataset.al, to=btn.dataset.to;
+      var t=ro.top4.slice(), b=ro.bot5.slice();
+      (to==='top4'?t:b).push(al);
+      var ok=await saveAllianceOrder(t,b,{bench_order:getBench().filter(function(a){ return a!==al; })});
+      if(ok){ window._rotListDraft=null; toast('✅ '+al+' moved to '+grpName[to]); render(); }
+    });
+  });
   document.getElementById('saveSvsWinnerBtn').addEventListener('click',async function(){
     var w=document.getElementById('svsWinnerSel').value||null;
     if(w===(ROT_STATE&&ROT_STATE.svs_winner||null)){ toast('No change'); return; }
@@ -3359,6 +3624,17 @@ function renderRotAdmin(rc){
     return true;
   }
 
+  // Rename or drop an alliance in the bench and in the saved Classic list too.
+  // mapFn returns the new tag, or null to drop it.
+  function rosterExtra(mapFn){
+    if(!rotHasTop6Cols()) return {};
+    function mapArr(a){ return (a||[]).map(mapFn).filter(Boolean); }
+    var ex={bench_order:mapArr(getBench())};
+    var r=getRotRules();
+    if(r.classic) ex.rot_rules=Object.assign({},r,{classic:{top4:mapArr(r.classic.top4),bot5:mapArr(r.classic.bot5)}});
+    return ex;
+  }
+
   rc.querySelectorAll('.rename-al').forEach(function(btn){
     btn.addEventListener('click',async function(){
       var al=btn.dataset.al; var grp=btn.dataset.group;
@@ -3413,8 +3689,10 @@ function renderRotAdmin(rc){
       }
 
       // Update rotation_state orders
-      var ok=await saveAllianceOrder(newTop4,newBot5,ROT_STATE.svs_winner===al?{svs_winner:newName}:null);
-      if(ok){ toast('✅ Renamed: '+al+' → '+newName); render(); }
+      var renEx=rosterExtra(function(x){ return x===al?newName:x; });
+      if(ROT_STATE.svs_winner===al) renEx.svs_winner=newName;
+      var ok=await saveAllianceOrder(newTop4,newBot5,renEx);
+      if(ok){ window._rotListDraft=null; toast('✅ Renamed: '+al+' → '+newName); render(); }
     });
   });
 
@@ -3446,13 +3724,13 @@ function renderRotAdmin(rc){
     btn.addEventListener('click',async function(){
       var al=btn.dataset.al; var grp=btn.dataset.group;
       var isTop=grp==='top4';
-      if(isTop&&ro.top4.length<=1){ toast('Top 4 must have at least 1 alliance'); return; }
-      if(!isTop&&ro.bot5.length<=1){ toast('Bot 5 must have at least 1 alliance'); return; }
+      if(isTop&&ro.top4.length<=1){ toast(grpName.top4+' must have at least 1 alliance'); return; }
+      if(!isTop&&ro.bot5.length<=1){ toast(grpName.bot5+' must have at least 1 alliance'); return; }
       var newTop4=ro.top4.slice(); var newBot5=ro.bot5.slice();
       if(isTop){ newTop4=newTop4.filter(function(x){ return x!==al; }); newBot5.push(al); }
       else { newBot5=newBot5.filter(function(x){ return x!==al; }); newTop4.push(al); }
       var ok=await saveAllianceOrder(newTop4,newBot5);
-      if(ok){ toast('✅ '+al+' moved to '+(isTop?'Bot 5':'Top 4')); render(); }
+      if(ok){ window._rotListDraft=null; toast('✅ '+al+' moved to '+(isTop?grpName.bot5:grpName.top4)); render(); }
     });
   });
 
@@ -3478,8 +3756,10 @@ function renderRotAdmin(rc){
         var pdq=PRES_QUEUES[presDelTypes[pdi]];
         if(pdq.indexOf(al)>=0) await presSaveQueue(presDelTypes[pdi],pdq.filter(function(x){ return x!==al; }));
       }
-      var ok=await saveAllianceOrder(newTop4,newBot5,ROT_STATE.svs_winner===al?{svs_winner:null}:null);
-      if(ok){ toast('🗑 '+al+' removed'); render(); }
+      var delEx=rosterExtra(function(x){ return x===al?null:x; });
+      if(ROT_STATE.svs_winner===al) delEx.svs_winner=null;
+      var ok=await saveAllianceOrder(newTop4,newBot5,delEx);
+      if(ok){ window._rotListDraft=null; toast('🗑 '+al+' removed'); render(); }
     });
   });
 
@@ -3506,14 +3786,15 @@ function renderRotAdmin(rc){
       if(getAllAlliances().some(function(a){ return a.toLowerCase()===name.toLowerCase(); })){ toast('Alliance already exists'); return; }
       var newTop4=ro.top4.slice(); var newBot5=ro.bot5.slice();
       if(group==='top4') newTop4.push(name);
-      else newBot5.push(name);
-      var ok=await saveAllianceOrder(newTop4,newBot5);
+      else if(group==='bot5') newBot5.push(name);
+      var ok=await saveAllianceOrder(newTop4,newBot5,group==='bench'?{bench_order:getBench().concat(name)}:null);
       if(ok){
         var col=pickAllianceColor();
         ALLIANCE_COLORS[name]=col;
         var acr=await sb.from('alliance_colors').upsert({alliance:name,color:col,updated_by:SESSION.name}).select();
         if(acr.error){ console.warn('alliance_colors upsert failed:',acr.error.message); reportError('alliance_colors upsert failed: '+acr.error.message); }
-        toast('✅ '+name+' added to '+(group==='top4'?'Top 4':'Bot 5'));
+        window._rotListDraft=null;
+        toast('✅ '+name+' added to '+(group==='bench'?'Not in the list':grpName[group]));
         render();
       }
     });
@@ -4859,9 +5140,12 @@ function closeGuideModal(){
 function guideStep(n,text){ return '<div style="font-size:12px;color:#e6d5b4;line-height:1.8;margin-bottom:4px;"><strong style="color:#c9974b;">'+n+'.</strong> '+text+'</div>'; }
 function guideSection(title,color){ return '<div style="font-size:11px;font-weight:800;color:'+(color||'#c9974b')+';text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px;">'+title+'</div>'; }
 function renderRotationGuideContent(rc){
+  var g6=isTop6Rules(), gr=getRotRules();
   var html=
     guideSection('How it works')+
-    guideStep(1,'Every week, alliances take turns picking a slot in a fixed order — the <strong>Top 4</strong> alliances pick a Stronghold + Fort, the <strong>Bot 5</strong> pick a Fort only.')+
+    (g6?guideStep(1,'Only the <strong>top 6 alliances</strong> of the final SvS prep ranking pick, in a rotating order. <strong>#1 to #3</strong> pick a Stronghold + Fort, <strong>#4 to #6</strong> pick Forts only. The list can change every month.'):
+      guideStep(1,'Every week, alliances take turns picking a slot in a fixed order — the <strong>Top 4</strong> alliances pick a Stronghold + Fort, the <strong>Bot 5</strong> pick a Fort only.')+
+      (gr.mode==='top6'&&gr.from?guideStep('•','From the week of <strong>'+new Date(gr.from+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+'</strong> the Top 6 rules start.'):''))+
     guideStep(2,'The <strong>Board</strong> tab shows what\'s taken, what\'s free, and whose turn it is right now.')+
     guideStep(3,'When it\'s your alliance\'s turn, go to <strong>My Selection</strong> to pick your Stronghold/Fort before the selection window closes.')+
     guideStep(4,'<strong>History</strong> shows past weeks\' final boards.')+
@@ -4870,7 +5154,11 @@ function renderRotationGuideContent(rc){
     guideStep('•','In game you can only register for one Stronghold; the second comes from auto-registration on the Stronghold held last week. That Stronghold shows as <strong>reserved</strong> and no other alliance can pick it.')+
     guideStep('•','If the winner held 2 Strongholds last week, both show as <strong>auto-signed</strong> and alliances picking before it can still take one of them. The other one is then reserved for the winner.')+
     guideStep('•','On its turn the winner picks 1 more Stronghold and 2 Forts. If it held 2 Strongholds last week, it first chooses which one auto-registers. With no Stronghold last week, it picks 1 Stronghold.')+
-    guideStep('•','If no Stronghold is left when a Top 4 alliance picks, it confirms with a Fort only.')+
+    guideStep('•','If no Stronghold is left when a '+(g6?'Stronghold':'Top 4')+' alliance picks, it confirms with '+(g6?'Forts':'a Fort')+' only.')+
+    (g6?guideSection('🏯 Forts')+
+      guideStep('•','Every alliance holds <strong>2 Forts</strong>: one auto-registers from last week, the other it picks new.')+
+      guideStep('•','While both of an alliance\'s last week Forts are free, both show as <strong>auto</strong> (auto-signed) and alliances picking earlier can still take one. The other one is then <strong>reserved</strong> for it until its turn.')+
+      guideStep('•','On its turn the alliance chooses which of last week\'s Forts auto-registers, then picks 1 new Fort. With no Fort last week, it picks 1 Fort.'):'')+
     '<div style="background:rgba(201,151,75,.08);border:1px solid rgba(201,151,75,.25);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11px;color:#c9b48a;">💡 Selections are only open on the scheduled window (see the countdown banner) unless an admin force-opens it.</div>';
   if(isStrongholdAdmin(SESSION.name)||isSuperAdmin(SESSION.name)){
     html+=guideSection('As a Stronghold Admin, in the Admin tab you can:','var(--green)');
@@ -4879,7 +5167,9 @@ function renderRotationGuideContent(rc){
   }
   if(isSuperAdmin(SESSION.name)){
     html+=guideSection('Super Admin only','var(--gold)');
-    html+=guideStep('•','Reorder alliances between Top 4 / Bot 5, rename/add/remove alliances.');
+    html+=guideStep('•','<strong>Rotation rules</strong>: switch to Top 6 from a chosen week, or go <strong>Back to Classic</strong> at any time. Classic brings back the Top 4 / Bot 5 list from before the switch.');
+    if(g6) html+=guideStep('•','<strong>This month\'s list</strong>: set #1 to #6 from the final prep ranking in one go. The rest move to <strong>Not in the list</strong> and keep their reps and colours.');
+    html+=guideStep('•','Reorder alliances between '+(g6?'SH / Fort alliances':'Top 4 / Bot 5')+', rename/add/remove alliances.');
     html+=guideStep('•','Set the monthly <strong>SvS winner</strong>. It stays until you change it or set None.');
     html+=guideStep('•','Exception: under <strong>Reserved SH this week</strong> set the winner\'s auto-registered Stronghold(s) by hand, e.g. when it auto-registered on 2. Applies to this week only.');
     html+=guideStep('•','Force-open/close the selection window, clear selections, and reset & rotate the week.');
