@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>skip test</title>
+<button id="b" style="font-size:40px">tap</button>
+<pre id="log"></pre>
+<script>
+function log(s){ document.getElementById('log').textContent+=s+'\n'; }
+window.addEventListener('popstate',function(){
+  log('pop '+JSON.stringify(history.state));
+  if(window.repush) { history.pushState({g:Date.now()},''); log('repushed'); }
+});
+if(location.hash==='#load') { history.pushState({g:'load'},''); log('pushed at load'); }
+document.getElementById('b').addEventListener('click',function(){ history.pushState({g:'tap'},''); log('pushed on tap'); });
+</script>
