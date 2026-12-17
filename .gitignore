@@ -1,0 +1,10 @@
+# Never commit secrets or local config
+.env
+.env.*
+!.env.example
+config.json
+SECRETS*
+*.pem
+*.key
+node_modules/
+.DS_Store
